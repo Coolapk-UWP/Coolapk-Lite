@@ -4,7 +4,7 @@ using Windows.UI.Xaml.Controls;
 
 namespace CoolapkLite.Helpers
 {
-    public sealed class TipsRectangleHelper : DependencyObject
+    public static class TipsRectangleHelper
     {
         #region IsEnable
 
@@ -18,12 +18,12 @@ namespace CoolapkLite.Helpers
                 typeof(TipsRectangleHelper),
                 new PropertyMetadata(false, OnIsEnablePropertyChanged));
 
-        public static bool GetIsEnable(ItemsControl control)
+        public static bool GetIsEnable(this ItemsControl control)
         {
             return (bool)control.GetValue(IsEnableProperty);
         }
 
-        public static void SetIsEnable(ItemsControl control, bool value)
+        public static void SetIsEnable(this ItemsControl control, bool value)
         {
             control.SetValue(IsEnableProperty, value);
         }
@@ -56,12 +56,12 @@ namespace CoolapkLite.Helpers
                 typeof(TipsRectangleHelper),
                 null);
 
-        public static AnimateSelectionProvider GetProvider(ItemsControl control)
+        public static AnimateSelectionProvider GetProvider(this ItemsControl control)
         {
             return (AnimateSelectionProvider)control.GetValue(ProviderProperty);
         }
 
-        private static void SetProvider(ItemsControl control, AnimateSelectionProvider value)
+        private static void SetProvider(this ItemsControl control, AnimateSelectionProvider value)
         {
             control.SetValue(ProviderProperty, value);
         }
@@ -80,12 +80,12 @@ namespace CoolapkLite.Helpers
                 typeof(TipsRectangleHelper),
                 new PropertyMetadata(null, OnIndicatorNamePropertyChanged));
 
-        public static string GetIndicatorName(ItemsControl control)
+        public static string GetIndicatorName(this ItemsControl control)
         {
             return (string)control.GetValue(IndicatorNameProperty);
         }
 
-        public static void SetIndicatorName(ItemsControl control, string value)
+        public static void SetIndicatorName(this ItemsControl control, string value)
         {
             control.SetValue(IndicatorNameProperty, value);
         }
@@ -112,12 +112,12 @@ namespace CoolapkLite.Helpers
                 typeof(TipsRectangleHelper),
                 new PropertyMetadata(Orientation.Vertical, OnOrientationPropertyChanged));
 
-        public static Orientation GetOrientation(ItemsControl control)
+        public static Orientation GetOrientation(this ItemsControl control)
         {
             return (Orientation)control.GetValue(OrientationProperty);
         }
 
-        public static void SetOrientation(ItemsControl control, Orientation value)
+        public static void SetOrientation(this ItemsControl control, Orientation value)
         {
             control.SetValue(OrientationProperty, value);
         }

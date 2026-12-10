@@ -88,7 +88,7 @@ namespace CoolapkLite.Pages.SettingsPages
                     { _ = ApplicationView.GetForCurrentView().TryEnterViewModeAsync(ApplicationViewMode.CompactOverlay); }
                     break;
                 case "CustomUA":
-                    UserAgentDialog userAgentDialog = new UserAgentDialog(Provider.UserAgent);
+                    UserAgentDialog userAgentDialog = new UserAgentDialog(Provider.UserAgent).SetXAMLRoot(this);
                     await userAgentDialog.ShowAsync();
                     Provider.UserAgent = NetworkHelper.Client.DefaultRequestHeaders.UserAgent.ToString();
                     break;
@@ -117,7 +117,7 @@ namespace CoolapkLite.Pages.SettingsPages
                     TileUpdateManager.CreateTileUpdaterForApplication().Clear();
                     break;
                 case "CustomAPI":
-                    APIVersionDialog versionDialog = new APIVersionDialog(Provider.UserAgent);
+                    APIVersionDialog versionDialog = new APIVersionDialog(Provider.UserAgent).SetXAMLRoot(this);
                     if (await versionDialog.ShowAsync() == ContentDialogResult.Primary)
                     {
                         Provider.APIVersion = 0;
@@ -147,11 +147,11 @@ namespace CoolapkLite.Pages.SettingsPages
                         },
                         CloseButtonText = "好的",
                         DefaultButton = ContentDialogButton.Close
-                    };
+                    }.SetXAMLRoot(this);
                     _ = getJsonDialog.ShowAsync();
                     break;
                 case "DeviceInfo":
-                    _ = new DeviceInfoDialog().ShowAsync();
+                    _ = new DeviceInfoDialog().SetXAMLRoot(this).ShowAsync();
                     break;
                 case "UpdateTile":
                     _ = LiveTileTask.UpdateTileAsync();
@@ -263,17 +263,17 @@ namespace CoolapkLite.Pages.SettingsPages
 
         private void ComboBox_Loaded(object sender, RoutedEventArgs e)
         {
-            ComboBox ComboBox = sender as ComboBox;
+            ComboBox comboBox = sender as ComboBox;
             string lang = SettingsHelper.Get<string>(SettingsHelper.CurrentLanguage);
             lang = lang == LanguageHelper.AutoLanguageCode ? LanguageHelper.GetCurrentLanguage() : lang;
             CultureInfo culture = new CultureInfo(lang);
-            ComboBox.SelectedItem = culture;
+            comboBox.SelectedItem = culture;
         }
 
         private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            ComboBox ComboBox = sender as ComboBox;
-            CultureInfo culture = ComboBox.SelectedItem as CultureInfo;
+            ComboBox comboBox = sender as ComboBox;
+            CultureInfo culture = comboBox.SelectedItem as CultureInfo;
             if (culture.Name != LanguageHelper.GetCurrentLanguage())
             {
                 ApplicationLanguages.PrimaryLanguageOverride = culture.Name;

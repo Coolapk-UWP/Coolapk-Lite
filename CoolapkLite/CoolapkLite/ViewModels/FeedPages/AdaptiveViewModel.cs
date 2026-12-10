@@ -262,29 +262,29 @@ namespace CoolapkLite.ViewModels.FeedPages
 
         private IEnumerable<Entity> GetEntities(JObject json)
         {
-            if (json.TryGetValue("entityTemplate", out JToken t) && t?.ToString() == "configCard")
+            if (json.TryGetValue("entityTemplate", out JToken t))
             {
-                JObject j = JObject.Parse(json.Value<string>("extraData"));
-                Title = j.Value<string>("pageTitle");
-                yield return null;
-            }
-            else if (json.TryGetValue("entityTemplate", out JToken tt) && tt?.ToString() == "fabCard") { yield return null; }
-            else if (tt?.ToString() == "feedCoolPictureGridCard")
-            {
-                foreach (JObject item in json.Value<JArray>("entities").OfType<JObject>())
+                switch (t?.ToString())
                 {
-                    Entity entity = EntityTemplateSelector.GetEntity(item, IsHotFeedPage);
-                    if (entity != null)
-                    {
-                        yield return entity;
-                    }
+                    case "configCard":
+                        JObject j = JObject.Parse(json.Value<string>("extraData"));
+                        Title = j.Value<string>("pageTitle");
+                        yield break;
+                    case "fabCard":
+                        yield break;
+                    case "feedCoolPictureGridCard":
+                        foreach (JObject item in json.Value<JArray>("entities").OfType<JObject>())
+                        {
+                            Entity entity = EntityTemplateSelector.GetEntity(item, IsHotFeedPage);
+                            if (entity != null)
+                            {
+                                yield return entity;
+                            }
+                        }
+                        yield break;
                 }
             }
-            else
-            {
-                yield return EntityTemplateSelector.GetEntity(json, IsHotFeedPage);
-            }
-            yield break;
+            yield return EntityTemplateSelector.GetEntity(json, IsHotFeedPage);
         }
 
         public override async Task<bool> AddItemAsync(Entity item)

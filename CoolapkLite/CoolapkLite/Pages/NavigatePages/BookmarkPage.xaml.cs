@@ -49,7 +49,7 @@ namespace CoolapkLite.Pages.NavigatePages
                     if (!string.IsNullOrEmpty(uid)) { _ = Frame.Navigate(typeof(AdaptivePage), AdaptiveViewModel.GetUserCollectionListProvider(uid, element.Dispatcher)); }
                     break;
                 case nameof(AddBookmark):
-                    BookmarkDialog dialog = new BookmarkDialog();
+                    BookmarkDialog dialog = new BookmarkDialog().SetXAMLRoot(this);
                     ContentDialogResult result = await dialog.ShowAsync();
                     if (result == ContentDialogResult.Primary)
                     {

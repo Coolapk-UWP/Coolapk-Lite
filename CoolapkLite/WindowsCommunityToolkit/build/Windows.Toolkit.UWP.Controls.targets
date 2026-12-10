@@ -1,7 +1,7 @@
 <Project>
 
   <ItemGroup>
-    <None Include="VisualStudioToolsManifest.xml" Pack="True" PackagePath="tools" />
+    <None Include="VisualStudioToolsManifest.xml" Pack="true" PackagePath="tools" />
   </ItemGroup>
 
   <PropertyGroup>

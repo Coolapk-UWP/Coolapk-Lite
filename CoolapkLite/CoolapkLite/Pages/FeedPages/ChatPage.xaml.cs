@@ -159,7 +159,7 @@ namespace CoolapkLite.Pages.FeedPages
                                 if (cex.IsRequestCaptcha)
                                 {
                                 captcha:
-                                    CaptchaDialog captchaDialog = new CaptchaDialog();
+                                    CaptchaDialog captchaDialog = new CaptchaDialog().SetXAMLRoot(this);
                                     if (await captchaDialog.ShowAsync() == ContentDialogResult.Primary)
                                     {
                                         if (await captchaDialog.RequestValidateAsync())
@@ -217,7 +217,7 @@ namespace CoolapkLite.Pages.FeedPages
                             if (cex.IsRequestCaptcha)
                             {
                             captcha:
-                                CaptchaDialog captchaDialog = new CaptchaDialog();
+                                CaptchaDialog captchaDialog = new CaptchaDialog().SetXAMLRoot(this);
                                 if (await captchaDialog.ShowAsync() == ContentDialogResult.Primary)
                                 {
                                     if (await captchaDialog.RequestValidateAsync())

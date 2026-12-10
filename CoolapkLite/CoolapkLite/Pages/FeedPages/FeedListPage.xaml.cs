@@ -196,7 +196,7 @@ namespace CoolapkLite.Pages.FeedPages
                     _ = this.NavigateAsync(typeof(BrowserPage), new BrowserViewModel(element.Tag?.ToString(), Dispatcher));
                     break;
                 case "RemarkButton":
-                    _ = new RemarkDialog(element.Tag?.ToString()).ShowAsync();
+                    _ = new RemarkDialog(element.Tag?.ToString()).SetXAMLRoot(this).ShowAsync();
                     break;
                 case "FollowButton" when element.Tag is ICanFollow follow:
                     _ = follow.ChangeFollowAsync();

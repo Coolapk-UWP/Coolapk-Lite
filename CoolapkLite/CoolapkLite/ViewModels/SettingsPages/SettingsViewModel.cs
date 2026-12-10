@@ -312,7 +312,7 @@ namespace CoolapkLite.ViewModels.SettingsPages
                         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                         Content = textBlock
                     }
-                };
+                }.SetXAMLRoot(element);
 
                 if (info.Assets?.Length > 0)
                 {
@@ -329,8 +329,6 @@ namespace CoolapkLite.ViewModels.SettingsPages
                     menuFlyout.Items.Add(menuFlyoutSubItem);
                     dialog.SetContextFlyout(menuFlyout);
                 }
-
-                dialog.SetXAMLRoot(element);
 
                 if (ApiInfoHelper.IsDefaultButtonSupported)
                 {

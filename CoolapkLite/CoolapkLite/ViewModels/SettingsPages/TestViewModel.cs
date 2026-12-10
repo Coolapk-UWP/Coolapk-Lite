@@ -120,12 +120,12 @@ namespace CoolapkLite.ViewModels.SettingsPages
 
         public int APIVersion
         {
-            get => (int)SettingsHelper.Get<APIVersions>(SettingsHelper.APIVersion) - 4;
+            get => SettingsHelper.Get<APIVersions>(SettingsHelper.APIVersion) - APIVersions.Custom;
             set
             {
                 if (APIVersion != value)
                 {
-                    NetworkHelper.UpdateAPIVersion((APIVersions)(value + 4));
+                    NetworkHelper.UpdateAPIVersion(value + APIVersions.Custom);
                     UserAgent = NetworkHelper.Client.DefaultRequestHeaders.UserAgent.ToString();
                     RaisePropertyChangedEvent();
                 }
@@ -134,12 +134,12 @@ namespace CoolapkLite.ViewModels.SettingsPages
 
         public int TokenVersion
         {
-            get => (int)SettingsHelper.Get<TokenVersion>(SettingsHelper.TokenVersion) - 1;
+            get => SettingsHelper.Get<TokenVersion>(SettingsHelper.TokenVersion) - Common.TokenVersion.TokenV1;
             set
             {
                 if (TokenVersion != value)
                 {
-                    SettingsHelper.Set(SettingsHelper.TokenVersion, (TokenVersion)value + 1);
+                    SettingsHelper.Set(SettingsHelper.TokenVersion, value + Common.TokenVersion.TokenV1);
                     NetworkHelper.SetRequestHeaders();
                     RaisePropertyChangedEvent();
                 }

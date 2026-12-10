@@ -137,7 +137,7 @@ namespace CoolapkLite.Pages.BrowserPages
         private async void ManualLoginButton_Click(object sender, RoutedEventArgs e)
         {
             _ = this.ShowProgressBarAsync();
-            LoginDialog Dialog = new LoginDialog();
+            LoginDialog Dialog = new LoginDialog().SetXAMLRoot(this);
             ContentDialogResult result = await Dialog.ShowAsync();
             _ = result == ContentDialogResult.Primary ? CheckLoginAsync() : this.HideProgressBarAsync();
         }

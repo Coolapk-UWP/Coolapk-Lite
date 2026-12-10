@@ -110,12 +110,11 @@ namespace CoolapkLite.ViewModels.FeedPages
             {
                 case "message":
                     yield return new MessageModel(json);
-                    break;
+                    yield break;
                 case "messageExtra":
                     yield return new MessageExtraModel(json);
-                    break;
+                    yield break;
             }
-            yield break;
         }
 
         public async Task<bool> CheckDataAsync(DataPackageView data)

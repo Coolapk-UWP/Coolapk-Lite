@@ -18,22 +18,22 @@
     <MinimumVisualStudioVersion>14</MinimumVisualStudioVersion>
     <FileAlignment>512</FileAlignment>
     <ProjectTypeGuids>{A5A43C5B-DE2A-4C0C-9213-0A381AF9435A};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
-    <WindowsXamlEnableOverview>True</WindowsXamlEnableOverview>
+    <WindowsXamlEnableOverview>true</WindowsXamlEnableOverview>
     <PackageCertificateKeyFile />
-    <GenerateTemporaryStoreCertificate>True</GenerateTemporaryStoreCertificate>
-    <GenerateAppInstallerFile>False</GenerateAppInstallerFile>
+    <GenerateTemporaryStoreCertificate>true</GenerateTemporaryStoreCertificate>
+    <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
     <AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>
-    <AppxAutoIncrementPackageRevision>False</AppxAutoIncrementPackageRevision>
-    <GenerateTestArtifacts>True</GenerateTestArtifacts>
+    <AppxAutoIncrementPackageRevision>false</AppxAutoIncrementPackageRevision>
+    <GenerateTestArtifacts>true</GenerateTestArtifacts>
     <AppxBundle>Never</AppxBundle>
     <HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
     <AppxBundlePlatforms>x86|x64|arm</AppxBundlePlatforms>
     <AppxPackageSigningTimestampServerUrl>http://timestamp.digicert.com</AppxPackageSigningTimestampServerUrl>
   </PropertyGroup>
   <PropertyGroup>
-    <IsUseNetCore463 Condition="'$(IsUseNetCore463)' == ''">False</IsUseNetCore463>
-    <IsUpdateCIManifest Condition="'$(IsUpdateCIManifest)' == ''">False</IsUpdateCIManifest>
-    <TargetPlatformMinRevision Condition="'$(IsUseNetCore463)' == 'True'">16299</TargetPlatformMinRevision>
+    <IsUseNetCore463 Condition="'$(IsUseNetCore463)' == ''">false</IsUseNetCore463>
+    <IsUpdateCIManifest Condition="'$(IsUpdateCIManifest)' == ''">false</IsUpdateCIManifest>
+    <TargetPlatformMinRevision Condition="'$(IsUseNetCore463)' == 'true'">16299</TargetPlatformMinRevision>
     <TargetPlatformMinRevision Condition="'$(TargetPlatformMinRevision)' == ''">10240</TargetPlatformMinRevision>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
@@ -139,12 +139,12 @@
   </PropertyGroup>
   <PropertyGroup>
     <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
-    <IsNetCore463 Condition="'$(TargetPlatformMinVersion)' != '' and '$(TargetPlatformMinVersion)' &gt;= '10.0.15138.0'">True</IsNetCore463>
-    <IsNetCore463 Condition="'$(IsNetCore463)' == ''">False</IsNetCore463>
+    <IsNetCore463 Condition="'$(TargetPlatformMinVersion)' != '' and '$(TargetPlatformMinVersion)' &gt;= '10.0.15138.0'">true</IsNetCore463>
+    <IsNetCore463 Condition="'$(IsNetCore463)' == ''">false</IsNetCore463>
     <AppxManifestName Condition="'$(AppxManifestName)' == ''">Package.appxmanifest</AppxManifestName>
-    <DefineConstants Condition="'$(IsNetCore463)' == 'True'">$(DefineConstants);NETCORE463</DefineConstants>
-    <DefineConstants Condition="'$(IsUpdateCIManifest)' == 'True'">$(DefineConstants);CANARY</DefineConstants>
-    <NoWarn Condition="'$(IsNetCore463)' == 'True'">$(NoWarn);WMC0151</NoWarn>
+    <DefineConstants Condition="'$(IsNetCore463)' == 'true'">$(DefineConstants);NETCORE463</DefineConstants>
+    <DefineConstants Condition="'$(IsUpdateCIManifest)' == 'true'">$(DefineConstants);CANARY</DefineConstants>
+    <NoWarn Condition="'$(IsNetCore463)' == 'true'">$(NoWarn);WMC0151</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="App.xaml.cs">
@@ -1564,7 +1564,7 @@
       <Version>13.0.4</Version>
     </PackageReference>
     <PackageReference Include="QRCoder">
-      <Version>1.8.1</Version>
+      <Version>1.9.0</Version>
     </PackageReference>
     <PackageReference Include="UnicodeStyle">
       <Version>0.2.13</Version>
@@ -1690,10 +1690,10 @@
   <PropertyGroup Condition="'$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '14.0'">
     <VisualStudioVersion>14.0</VisualStudioVersion>
   </PropertyGroup>
-  <Import Project="FeatureAddon.targets" Condition="'$(IsNetCore463)' == 'True' and Exists('FeatureAddon.targets')" />
-  <Import Project="UpdateMinVersion.targets" Condition="'$(IsUseNetCore463)' == 'True' and Exists('UpdateMinVersion.targets')" />
-  <Import Project="RemoveExtensions.targets" Condition="'$(IsNetCore463)' == 'True' and Exists('RemoveExtensions.targets')" />
-  <Import Project="UpdateCIManifest.targets" Condition="'$(IsUpdateCIManifest)' == 'True' and Exists('UpdateCIManifest.targets')" />
+  <Import Project="FeatureAddon.targets" Condition="'$(IsNetCore463)' == 'true' and Exists('FeatureAddon.targets')" />
+  <Import Project="UpdateMinVersion.targets" Condition="'$(IsUseNetCore463)' == 'true' and Exists('UpdateMinVersion.targets')" />
+  <Import Project="RemoveExtensions.targets" Condition="'$(IsNetCore463)' == 'true' and Exists('RemoveExtensions.targets')" />
+  <Import Project="UpdateCIManifest.targets" Condition="'$(IsUpdateCIManifest)' == 'true' and Exists('UpdateCIManifest.targets')" />
   <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

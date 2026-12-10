@@ -11,6 +11,7 @@ using Windows.Storage;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Media.Animation;
 
 //https://go.microsoft.com/fwlink/?LinkId=234236 上介绍了“用户控件”项模板
 
@@ -18,39 +19,18 @@ namespace CoolapkLite.Controls
 {
     public sealed partial class SettingsFlyoutControl : SettingsFlyout
     {
-        #region Provider
-
-        /// <summary>
-        /// Identifies the <see cref="Provider"/> dependency property.
-        /// </summary>
-        public static readonly DependencyProperty ProviderProperty =
-            DependencyProperty.Register(
-                nameof(Provider),
-                typeof(SettingsViewModel),
-                typeof(SettingsFlyoutControl),
-                null);
-
-        /// <summary>
-        /// Get the <see cref="ViewModels.IViewModel"/> of current <see cref="SettingsFlyout"/>.
-        /// </summary>
-        public SettingsViewModel Provider
-        {
-            get => (SettingsViewModel)GetValue(ProviderProperty);
-            private set => SetValue(ProviderProperty, value);
-        }
-
-        #endregion
+        private readonly SettingsViewModel Provider;
 
         public SettingsFlyoutControl()
         {
             InitializeComponent();
-            ResourceDictionary ThemeResources = new ResourceDictionary { Source = new Uri("ms-appx:///Styles/SettingsFlyout.xaml") };
-            Style = (Style)ThemeResources["DefaultSettingsFlyoutStyle"];
+            Provider = SettingsViewModel.TryGetCache(Dispatcher, out SettingsViewModel provider) ? provider : new SettingsViewModel(Dispatcher);
+            ResourceDictionary resources = new ResourceDictionary { Source = new Uri("ms-appx:///Styles/SettingsFlyout.xaml") };
+            Style = (Style)resources["DefaultSettingsFlyoutStyle"];
         }
 
         private void SettingsFlyout_Loaded(object sender, RoutedEventArgs e)
         {
-            Provider = Provider ?? (SettingsViewModel.TryGetCache(Dispatcher, out SettingsViewModel provider) ? provider : new SettingsViewModel(Dispatcher));
             ThemeHelper.UISettingChanged += OnUISettingChanged;
             UpdateThemeRadio();
             _ = Refresh();
@@ -109,7 +89,12 @@ namespace CoolapkLite.Controls
                     _ = Refresh(true);
                     break;
                 case "MyDevice":
-                    _ = this.NavigateAsync(typeof(BrowserPage), new BrowserViewModel("https://m.coolapk.com/mp/do?c=userDevice&m=myDevice", Dispatcher));
+                    Navigate(typeof(BrowserPage), new BrowserViewModel("https://m.coolapk.com/mp/do?c=userDevice&m=myDevice", Dispatcher));
+                    Hide();
+                    break;
+                case "TestPage":
+                    Navigate(typeof(TestPage));
+                    Hide();
                     break;
                 case "LogFolder":
                     _ = Launcher.LaunchFolderAsync(await SettingsHelper.LocalObject.Folder.CreateFolderAsync("MetroLogs", CreationCollisionOption.OpenIfExists));
@@ -120,8 +105,8 @@ namespace CoolapkLite.Controls
                 case "CheckUpdate":
                     _ = (Provider?.CheckUpdateAsync(this));
                     break;
-                case "AccountSetting":
-                    _ = this.NavigateAsync(typeof(BrowserPage), new BrowserViewModel("https://account.coolapk.com/account/settings", Dispatcher));
+                case "SwitchAccount":
+                    Navigate(typeof(AccountsPage));
                     break;
                 case "AccountLogout":
                     SettingsHelper.Logout();
@@ -130,6 +115,9 @@ namespace CoolapkLite.Controls
                     {
                         flyout_logout.Hide();
                     }
+                    break;
+                case "AccountSetting":
+                    Navigate(typeof(BrowserPage), new BrowserViewModel("https://account.coolapk.com/account/settings", Dispatcher));
                     break;
                 default:
                     break;
@@ -161,7 +149,7 @@ namespace CoolapkLite.Controls
             switch (element.Tag)
             {
                 case "ViewCache":
-                    _ = this.NavigateAsync(typeof(CachesPage));
+                    Navigate(typeof(CachesPage));
                     break;
                 case "OpenCache":
                     _ = Launcher.LaunchFolderAsync(await ApplicationData.Current.TemporaryFolder.CreateFolderAsync("ImageCache", CreationCollisionOption.OpenIfExists));
@@ -175,6 +163,12 @@ namespace CoolapkLite.Controls
                 default:
                     break;
             }
+        }
+
+        private void Navigate(Type pageType, object parameter = null, NavigationTransitionInfo infoOverride = null)
+        {
+            _ = UIHelper.NavigateAsync(this, pageType, parameter, infoOverride);
+            Hide();
         }
 
         public Task Refresh(bool reset = false) => Provider.Refresh(reset);

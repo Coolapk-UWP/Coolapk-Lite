@@ -115,12 +115,13 @@ namespace CoolapkLite.Helpers
                 : Window.Current is Window window
                     ? window.Content : null;
 
-        public static void SetXAMLRoot(this UIElement element, UIElement target)
+        public static T SetXAMLRoot<T>(this T element, UIElement target) where T : UIElement
         {
             if (IsXamlRootSupported)
             {
                 element.XamlRoot = target?.XamlRoot;
             }
+            return element;
         }
 
         public static Dictionary<CoreDispatcher, Window> ActiveWindows { get; } = new Dictionary<CoreDispatcher, Window>();

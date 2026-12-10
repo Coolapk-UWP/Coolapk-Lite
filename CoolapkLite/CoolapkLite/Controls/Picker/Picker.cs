@@ -98,10 +98,9 @@ namespace CoolapkLite.Controls
             _popup = new Popup
             {
                 Child = _rootGrid
-            };
-            _rootGrid.Children.Add(this);
+            }.SetXAMLRoot(element);
 
-            _popup.SetXAMLRoot(element);
+            _rootGrid.Children.Add(this);
 
             _popup.IsOpen = true;
         }
