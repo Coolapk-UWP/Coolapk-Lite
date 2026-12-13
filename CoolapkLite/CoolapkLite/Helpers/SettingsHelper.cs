@@ -263,6 +263,7 @@ namespace CoolapkLite.Helpers
                 {
                     try
                     {
+                        RemoveLoginCookie();
                         using (HttpBaseProtocolFilter filter = new HttpBaseProtocolFilter())
                         {
                             HttpCookieManager cookieManager = filter.CookieManager;
@@ -328,6 +329,7 @@ namespace CoolapkLite.Helpers
         {
             if (!account.IsEmpty)
             {
+                RemoveLoginCookie();
                 using (HttpBaseProtocolFilter filter = new HttpBaseProtocolFilter())
                 {
                     HttpCookieManager cookieManager = filter.CookieManager;
@@ -385,7 +387,7 @@ namespace CoolapkLite.Helpers
 
         public static async Task<bool> CheckLoginAsync() => CheckLogin(out _) && await RequestHelper.CheckLoginAsync().ConfigureAwait(false);
 
-        public static void Logout()
+        public static void RemoveLoginCookie()
         {
             using (HttpBaseProtocolFilter filter = new HttpBaseProtocolFilter())
             {
@@ -398,6 +400,11 @@ namespace CoolapkLite.Helpers
                     }
                 }
             }
+        }
+
+        public static void Logout()
+        {
+            RemoveLoginCookie();
             Set(CurrentAccount, new Account());
             InvokeLoginChanged(false);
             UserRemarks = null;

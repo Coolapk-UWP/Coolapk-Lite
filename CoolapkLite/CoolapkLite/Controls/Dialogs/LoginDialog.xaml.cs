@@ -90,6 +90,7 @@ namespace CoolapkLite.Controls.Dialogs
                 if (!account.IsEmpty)
                 {
                     SettingsHelper.Set(SettingsHelper.CurrentAccount, account);
+                    SettingsHelper.RemoveLoginCookie();
                     using (HttpBaseProtocolFilter filter = new HttpBaseProtocolFilter())
                     {
                         HttpCookieManager cookieManager = filter.CookieManager;
