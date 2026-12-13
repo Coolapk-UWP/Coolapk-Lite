@@ -6,6 +6,7 @@ using CoolapkLite.Pages.BrowserPages;
 using CoolapkLite.Pages.FeedPages;
 using CoolapkLite.ViewModels.BrowserPages;
 using CoolapkLite.ViewModels.FeedPages;
+using Microsoft.Toolkit.Uwp.Notifications;
 using Microsoft.Toolkit.Uwp.UI;
 using Newtonsoft.Json.Linq;
 using System;
@@ -167,7 +168,8 @@ namespace CoolapkLite.Controls.DataTemplates
             {
                 try
                 {
-                    LiveTileTask.UpdateTile(tileId, LiveTileTask.GetFeedTile(feed));
+                    TileContent tile = await LiveTileTask.GetFeedTileAsync(feed).ConfigureAwait(false);
+                    LiveTileTask.UpdateTile(tileId, tile);
                 }
                 catch (Exception ex)
                 {

@@ -4,6 +4,7 @@ using CoolapkLite.Models.Message;
 using CoolapkLite.Models.Pages;
 using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
@@ -157,6 +158,9 @@ namespace CoolapkLite.Controls.DataTemplates
 
     public static class EntityTemplateSelector
     {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Entity GetEntity(JObject json) => GetEntity(json, false);
+
         public static Entity GetEntity(JObject json, bool isHotFeedPage = false)
         {
             switch (json.Value<string>("entityType"))

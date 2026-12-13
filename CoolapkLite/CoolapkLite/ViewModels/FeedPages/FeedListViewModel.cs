@@ -9,6 +9,7 @@ using CoolapkLite.Models.Pages;
 using CoolapkLite.Pages.FeedPages;
 using CoolapkLite.ViewModels.DataSource;
 using CoolapkLite.ViewModels.Providers;
+using Microsoft.Toolkit.Uwp.Notifications;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -272,7 +273,8 @@ namespace CoolapkLite.ViewModels.FeedPages
             {
                 try
                 {
-                    LiveTileTask.UpdateTile(tileId, LiveTileTask.GetUserTile(user));
+                    TileContent tile = await LiveTileTask.GetUserTileAsync(user).ConfigureAwait(false);
+                    LiveTileTask.UpdateTile(tileId, tile);
                 }
                 catch (Exception ex)
                 {
@@ -402,7 +404,8 @@ namespace CoolapkLite.ViewModels.FeedPages
             {
                 try
                 {
-                    LiveTileTask.UpdateTile(tileId, LiveTileTask.GetListTile(detail));
+                    TileContent tile = await LiveTileTask.GetListTileAsync(detail).ConfigureAwait(false);
+                    LiveTileTask.UpdateTile(tileId, tile);
                 }
                 catch (Exception ex)
                 {
@@ -513,7 +516,8 @@ namespace CoolapkLite.ViewModels.FeedPages
             {
                 try
                 {
-                    LiveTileTask.UpdateTile(tileId, LiveTileTask.GetListTile(detail));
+                    TileContent tile = await LiveTileTask.GetListTileAsync(detail).ConfigureAwait(false);
+                    LiveTileTask.UpdateTile(tileId, tile);
                 }
                 catch (Exception ex)
                 {
@@ -685,7 +689,8 @@ namespace CoolapkLite.ViewModels.FeedPages
             {
                 try
                 {
-                    LiveTileTask.UpdateTile(tileId, LiveTileTask.GetListTile(detail));
+                    TileContent tile = await LiveTileTask.GetListTileAsync(detail).ConfigureAwait(false);
+                    LiveTileTask.UpdateTile(tileId, tile);
                 }
                 catch (Exception ex)
                 {
@@ -814,7 +819,8 @@ namespace CoolapkLite.ViewModels.FeedPages
             {
                 try
                 {
-                    LiveTileTask.UpdateTile(tileId, LiveTileTask.GetListTile(detail));
+                    TileContent tile = await LiveTileTask.GetListTileAsync(detail).ConfigureAwait(false);
+                    LiveTileTask.UpdateTile(tileId, tile);
                 }
                 catch (Exception ex)
                 {
@@ -964,7 +970,8 @@ namespace CoolapkLite.ViewModels.FeedPages
             {
                 try
                 {
-                    LiveTileTask.UpdateTile(tileId, LiveTileTask.GetListTile(detail));
+                    TileContent tile = await LiveTileTask.GetListTileAsync(detail).ConfigureAwait(false);
+                    LiveTileTask.UpdateTile(tileId, tile);
                 }
                 catch (Exception ex)
                 {

@@ -93,9 +93,9 @@ namespace CoolapkLite.Controls.Dialogs
                     using (HttpBaseProtocolFilter filter = new HttpBaseProtocolFilter())
                     {
                         HttpCookieManager cookieManager = filter.CookieManager;
-                        HttpCookie uid = new HttpCookie("uid", ".coolapk.com", "/");
-                        HttpCookie username = new HttpCookie("username", ".coolapk.com", "/");
-                        HttpCookie token = new HttpCookie("token", ".coolapk.com", "/");
+                        HttpCookie uid = new HttpCookie("uid", "coolapk.com", "/");
+                        HttpCookie username = new HttpCookie("username", "coolapk.com", "/");
+                        HttpCookie token = new HttpCookie("token", "coolapk.com", "/");
                         uid.Value = UID;
                         username.Value = UserName;
                         token.Value = Token;

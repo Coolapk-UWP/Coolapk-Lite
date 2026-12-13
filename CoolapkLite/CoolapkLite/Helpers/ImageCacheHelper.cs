@@ -36,8 +36,8 @@ namespace CoolapkLite.Helpers
 
     public static partial class ImageCacheHelper
     {
-        private static readonly Uri DarkNoPicUri = new Uri("ms-appx:/Assets/NoPic/img_placeholder_night.png");
-        private static readonly Uri WhiteNoPicUri = new Uri("ms-appx:/Assets/NoPic/img_placeholder.png");
+        private static readonly Uri DarkNoPicUri = new Uri("ms-appx:///Assets/NoPic/img_placeholder_night.png");
+        private static readonly Uri WhiteNoPicUri = new Uri("ms-appx:///Assets/NoPic/img_placeholder.png");
 
         private static Dictionary<CoreDispatcher, BitmapImage> DarkNoPicMode { get; set; } = new Dictionary<CoreDispatcher, BitmapImage>();
         private static Dictionary<CoreDispatcher, BitmapImage> WhiteNoPicMode { get; set; } = new Dictionary<CoreDispatcher, BitmapImage>();
@@ -125,7 +125,7 @@ namespace CoolapkLite.Helpers
                     StorageFile image = await ImageCache.Instance.GetFileFromCacheAsync(uri);
                     if (image == null)
                     {
-                        _ = await ImageCache.Instance.GetFromCacheAsync(uri, true);
+                        await ImageCache.Instance.PreCacheAsync(uri, true);
                         image = await ImageCache.Instance.GetFileFromCacheAsync(uri);
                     }
                     return image;
@@ -135,7 +135,7 @@ namespace CoolapkLite.Helpers
                     try
                     {
                         await ImageCache.Instance.RemoveAsync(new[] { uri });
-                        _ = await ImageCache.Instance.GetFromCacheAsync(uri, true);
+                        await ImageCache.Instance.PreCacheAsync(uri, true);
                         StorageFile image = await ImageCache.Instance.GetFileFromCacheAsync(uri);
                         return image;
                     }

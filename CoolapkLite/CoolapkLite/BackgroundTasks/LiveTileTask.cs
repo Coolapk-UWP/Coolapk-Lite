@@ -60,21 +60,24 @@ namespace CoolapkLite.BackgroundTasks
             (bool isSucceed, JToken result) = await RequestHelper.GetDataAsync(uri, true).ConfigureAwait(false);
             if (isSucceed)
             {
-                UpdateTiles(result.OfType<JObject>()
-                                  .Select(x => GetTileContent(EntityTemplateSelector.GetEntity(x)))
-                                  .Take(5, x => x != null)
-                                  .Reverse());
+                await UpdateTilesAsync(
+                    result.OfType<JObject>()
+                          .Select(EntityTemplateSelector.GetEntity)
+                          .Select(GetTileContentAsync)
+                          .Take(5, Common.Enumerable.IsNotNull)
+                          .Reverse()).ConfigureAwait(false);
             }
         }
 
-        private static void UpdateTiles(IEnumerable<TileContent> tileContents)
+        private static async Task UpdateTilesAsync(IEnumerable<Task<TileContent>> tileContents)
         {
             try
             {
                 TileUpdater tileUpdater = TileUpdateManager.CreateTileUpdaterForApplication();
                 tileUpdater.EnableNotificationQueue(true);
-                foreach (TileContent tileContent in tileContents)
+                foreach (Task<TileContent> task in tileContents)
                 {
+                    TileContent tileContent = await task.ConfigureAwait(false);
                     TileNotification tileNotification = new TileNotification(tileContent.GetXml());
                     tileUpdater.Update(tileNotification);
                 }
@@ -141,50 +144,50 @@ namespace CoolapkLite.BackgroundTasks
             }
         }
 
-        private static TileContent GetTileContent(Entity item)
+        private static Task<TileContent> GetTileContentAsync(Entity item)
         {
             switch (item)
             {
                 case FeedModelBase feedModelBase:
-                    return GetFeedTile(feedModelBase);
+                    return GetFeedTileAsync(feedModelBase);
                 case IUserModel userModel:
-                    return GetUserTile(userModel);
+                    return GetUserTileAsync(userModel);
                 case IHasSubtitle subtitle:
-                    return GetListTile(subtitle);
+                    return GetListTileAsync(subtitle);
                 case IHasDescription description:
-                    return GetListTile(description);
+                    return GetListTileAsync(description);
                 case IHasTitle title:
-                    return GetListTile(title);
+                    return Task.FromResult(GetListTile(title));
                 default:
                     return null;
             }
         }
 
-        public static TileContent GetFeedTile(FeedModelBase FeedDetail)
+        public static async Task<TileContent> GetFeedTileAsync(FeedModelBase feedDetail)
         {
-            string Message = FeedDetail.Message.HtmlToString();
+            string Message = feedDetail.Message.HtmlToString();
             return new TileContent
             {
                 Visual = new TileVisual
                 {
                     Branding = TileBranding.NameAndLogo,
-                    DisplayName = FeedDetail.Info,
+                    DisplayName = feedDetail.Info,
 
                     TileMedium = new TileBinding
                     {
                         Content = new TileBindingContentAdaptive
                         {
-                            //BackgroundImage = FeedDetail.Pic == null ? null : new TileBackgroundImage
-                            //{
-                            //    Source = FeedDetail.Pic.Uri,
-                            //    HintOverlay = 70
-                            //},
+                            BackgroundImage = feedDetail.Pic == null ? null : new TileBackgroundImage
+                            {
+                                Source = await feedDetail.Pic.GetCacheUrlAsync().ConfigureAwait(false),
+                                HintOverlay = 70
+                            },
 
                             Children =
                             {
                                 new AdaptiveText
                                 {
-                                    Text = FeedDetail.UserInfo.UserName,
+                                    Text = feedDetail.UserInfo.UserName,
                                     HintStyle = AdaptiveTextStyle.Caption
                                 },
 
@@ -203,11 +206,11 @@ namespace CoolapkLite.BackgroundTasks
                     {
                         Content = new TileBindingContentAdaptive
                         {
-                            //BackgroundImage = FeedDetail.Pic == null ? null : new TileBackgroundImage
-                            //{
-                            //    Source = FeedDetail.Pic.Uri,
-                            //    HintOverlay = 70
-                            //},
+                            BackgroundImage = feedDetail.Pic == null ? null : new TileBackgroundImage
+                            {
+                                Source = await feedDetail.Pic.GetCacheUrlAsync().ConfigureAwait(false),
+                                HintOverlay = 70
+                            },
 
                             Children =
                             {
@@ -222,7 +225,7 @@ namespace CoolapkLite.BackgroundTasks
                                             {
                                                 new AdaptiveImage
                                                 {
-                                                    Source = FeedDetail.UserInfo.UserAvatar.Uri,
+                                                    Source = await feedDetail.UserInfo.UserAvatar.GetCacheUrlAsync().ConfigureAwait(false),
                                                     HintCrop = AdaptiveImageCrop.Circle
                                                 }
                                             },
@@ -234,7 +237,7 @@ namespace CoolapkLite.BackgroundTasks
                                                 new AdaptiveText
                                                 {
                                                     Id = 1,
-                                                    Text = FeedDetail.UserInfo.UserName,
+                                                    Text = feedDetail.UserInfo.UserName,
                                                     HintStyle = AdaptiveTextStyle.Caption
                                                 },
 
@@ -258,11 +261,11 @@ namespace CoolapkLite.BackgroundTasks
                     {
                         Content = new TileBindingContentAdaptive
                         {
-                            //BackgroundImage = FeedDetail.Pic == null ? null : new TileBackgroundImage
-                            //{
-                            //    Source = FeedDetail.Pic.Uri,
-                            //    HintOverlay = 70
-                            //},
+                            BackgroundImage = feedDetail.Pic == null ? null : new TileBackgroundImage
+                            {
+                                Source = await feedDetail.Pic.GetCacheUrlAsync().ConfigureAwait(false),
+                                HintOverlay = 70
+                            },
 
                             Children =
                             {
@@ -277,7 +280,7 @@ namespace CoolapkLite.BackgroundTasks
                                             {
                                                 new AdaptiveImage
                                                 {
-                                                    Source = FeedDetail.UserInfo.UserAvatar.Uri,
+                                                    Source = await feedDetail.UserInfo.UserAvatar.GetCacheUrlAsync().ConfigureAwait(false),
                                                     HintCrop = AdaptiveImageCrop.Circle
                                                 },
                                             }
@@ -289,7 +292,7 @@ namespace CoolapkLite.BackgroundTasks
 
                                 new AdaptiveText
                                 {
-                                    Text = FeedDetail.UserInfo.UserName,
+                                    Text = feedDetail.UserInfo.UserName,
                                     HintStyle = AdaptiveTextStyle.Caption
                                 },
 
@@ -307,13 +310,13 @@ namespace CoolapkLite.BackgroundTasks
             };
         }
 
-        public static TileContent GetUserTile(JObject token)
+        public static Task<TileContent> GetUserTileAsync(JObject token)
         {
-            UserModel UserDetail = new UserModel(token);
-            return GetUserTile(UserDetail);
+            UserModel userDetail = new UserModel(token);
+            return GetUserTileAsync(userDetail);
         }
 
-        public static TileContent GetUserTile(IUserModel UserDetail)
+        public static async Task<TileContent> GetUserTileAsync(IUserModel userDetail)
         {
             ResourceLoader loader = ResourceLoader.GetForViewIndependentUse("FeedListPage");
             return new TileContent
@@ -321,7 +324,7 @@ namespace CoolapkLite.BackgroundTasks
                 Visual = new TileVisual
                 {
                     Branding = TileBranding.NameAndLogo,
-                    DisplayName = UserDetail.UserName,
+                    DisplayName = userDetail.UserName,
 
                     TileSmall = new TileBinding
                     {
@@ -329,7 +332,7 @@ namespace CoolapkLite.BackgroundTasks
                         {
                             BackgroundImage = new TileBackgroundImage
                             {
-                                Source = UserDetail.Cover.Uri,
+                                Source = userDetail.Cover.Uri,
                                 HintOverlay = 70
                             },
 
@@ -337,7 +340,7 @@ namespace CoolapkLite.BackgroundTasks
                             {
                                 new AdaptiveImage
                                 {
-                                    Source = UserDetail.UserAvatar.Uri,
+                                    Source = await userDetail.UserAvatar.GetCacheUrlAsync().ConfigureAwait(false),
                                     HintCrop = AdaptiveImageCrop.Circle
                                 }
                             }
@@ -350,13 +353,13 @@ namespace CoolapkLite.BackgroundTasks
                         {
                             BackgroundImage = new TileBackgroundImage
                             {
-                                Source = UserDetail.Cover.Uri,
+                                Source = await userDetail.Cover.GetCacheUrlAsync().ConfigureAwait(false),
                                 HintOverlay = 70
                             },
 
                             PeekImage = new TilePeekImage
                             {
-                                Source = UserDetail.UserAvatar.Uri,
+                                Source = await userDetail.UserAvatar.GetCacheUrlAsync().ConfigureAwait(false),
                                 HintCrop = TilePeekImageCrop.Circle
                             },
 
@@ -364,25 +367,25 @@ namespace CoolapkLite.BackgroundTasks
                             {
                                 new AdaptiveText
                                 {
-                                    Text = UserDetail.UserName,
+                                    Text = userDetail.UserName,
                                     HintStyle = AdaptiveTextStyle.Caption
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = $"{UserDetail.FollowNum}{loader.GetString("Follow")} {UserDetail.FansNum}{loader.GetString("Fan")}",
+                                    Text = $"{userDetail.FollowNum}{loader.GetString("Follow")} {userDetail.FansNum}{loader.GetString("Fan")}",
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = $"{UserDetail.LoginText}{loader.GetString("Active")}",
+                                    Text = $"{userDetail.LoginText}{loader.GetString("Active")}",
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = UserDetail.Bio,
+                                    Text = userDetail.Bio,
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                     HintWrap = true,
                                     HintMaxLines = 2
@@ -397,7 +400,7 @@ namespace CoolapkLite.BackgroundTasks
                         {
                             BackgroundImage = new TileBackgroundImage
                             {
-                                Source = UserDetail.Cover.Uri,
+                                Source = await userDetail.Cover.GetCacheUrlAsync().ConfigureAwait(false),
                                 HintOverlay = 70
                             },
 
@@ -414,7 +417,7 @@ namespace CoolapkLite.BackgroundTasks
                                             {
                                                 new AdaptiveImage
                                                 {
-                                                    Source = UserDetail.UserAvatar.Uri,
+                                                    Source = await userDetail.UserAvatar.GetCacheUrlAsync().ConfigureAwait(false),
                                                     HintCrop = AdaptiveImageCrop.Circle
                                                 }
                                             },
@@ -426,27 +429,27 @@ namespace CoolapkLite.BackgroundTasks
                                                 new AdaptiveText
                                                 {
                                                     Id = 1,
-                                                    Text = UserDetail.UserName,
+                                                    Text = userDetail.UserName,
                                                     HintStyle = AdaptiveTextStyle.Caption
                                                 },
 
                                                 new AdaptiveText
                                                 {
-                                                    Text = $"{UserDetail.FollowNum}{loader.GetString("Follow")} {UserDetail.FansNum}{loader.GetString("Fan")}",
+                                                    Text = $"{userDetail.FollowNum}{loader.GetString("Follow")} {userDetail.FansNum}{loader.GetString("Fan")}",
                                                     HintStyle = AdaptiveTextStyle.CaptionSubtle
                                                 },
 
                                                 new AdaptiveText
                                                 {
                                                     Id = 2,
-                                                    Text = $"{UserDetail.LoginText}{loader.GetString("Active")}",
+                                                    Text = $"{userDetail.LoginText}{loader.GetString("Active")}",
                                                     HintStyle = AdaptiveTextStyle.CaptionSubtle
                                                 },
 
                                                 new AdaptiveText
                                                 {
                                                     Id = 3,
-                                                    Text = UserDetail.Bio,
+                                                    Text = userDetail.Bio,
                                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                                     HintWrap = true,
                                                     HintMaxLines = 2
@@ -465,7 +468,7 @@ namespace CoolapkLite.BackgroundTasks
                         {
                             BackgroundImage = new TileBackgroundImage
                             {
-                                Source = UserDetail.Cover.Uri,
+                                Source = await userDetail.Cover.GetCacheUrlAsync().ConfigureAwait(false),
                                 HintOverlay = 70
                             },
 
@@ -482,7 +485,7 @@ namespace CoolapkLite.BackgroundTasks
                                             {
                                                 new AdaptiveImage
                                                 {
-                                                    Source = UserDetail.UserAvatar.Uri,
+                                                    Source = await userDetail.UserAvatar.GetCacheUrlAsync().ConfigureAwait(false),
                                                     HintCrop = AdaptiveImageCrop.Circle
                                                 }
                                             }
@@ -494,25 +497,25 @@ namespace CoolapkLite.BackgroundTasks
 
                                 new AdaptiveText
                                 {
-                                    Text = UserDetail.UserName,
+                                    Text = userDetail.UserName,
                                     HintStyle = AdaptiveTextStyle.Caption
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = $"{UserDetail.FollowNum}{loader.GetString("Follow")} {UserDetail.FansNum}{loader.GetString("Fan")}",
+                                    Text = $"{userDetail.FollowNum}{loader.GetString("Follow")} {userDetail.FansNum}{loader.GetString("Fan")}",
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = $"{UserDetail.LoginText}{loader.GetString("Active")}",
+                                    Text = $"{userDetail.LoginText}{loader.GetString("Active")}",
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = UserDetail.Bio,
+                                    Text = userDetail.Bio,
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                     HintWrap = true
                                 }
@@ -523,14 +526,14 @@ namespace CoolapkLite.BackgroundTasks
             };
         }
 
-        public static TileContent GetListTile(IHasTitle ListDetail)
+        public static TileContent GetListTile(IHasTitle listDetail)
         {
             return new TileContent
             {
                 Visual = new TileVisual
                 {
                     Branding = TileBranding.NameAndLogo,
-                    DisplayName = ListDetail.Title,
+                    DisplayName = listDetail.Title,
 
                     TileMedium = new TileBinding
                     {
@@ -540,7 +543,7 @@ namespace CoolapkLite.BackgroundTasks
                             {
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.Title,
+                                    Text = listDetail.Title,
                                     HintStyle = AdaptiveTextStyle.Caption
                                 }
                             }
@@ -556,7 +559,7 @@ namespace CoolapkLite.BackgroundTasks
                                 new AdaptiveText
                                 {
                                     Id = 1,
-                                    Text = ListDetail.Title,
+                                    Text = listDetail.Title,
                                     HintStyle = AdaptiveTextStyle.Caption
                                 }
                             }
@@ -571,7 +574,7 @@ namespace CoolapkLite.BackgroundTasks
                             {
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.Title,
+                                    Text = listDetail.Title,
                                     HintStyle = AdaptiveTextStyle.Caption
                                 }
                             }
@@ -581,14 +584,14 @@ namespace CoolapkLite.BackgroundTasks
             };
         }
 
-        public static TileContent GetListTile(IHasDescription ListDetail)
+        public static async Task<TileContent> GetListTileAsync(IHasDescription listDetail)
         {
             return new TileContent
             {
                 Visual = new TileVisual
                 {
                     Branding = TileBranding.NameAndLogo,
-                    DisplayName = ListDetail.Title,
+                    DisplayName = listDetail.Title,
 
                     TileSmall = new TileBinding
                     {
@@ -598,7 +601,7 @@ namespace CoolapkLite.BackgroundTasks
                             {
                                 new AdaptiveImage
                                 {
-                                    Source = ListDetail.Pic.Uri
+                                    Source = await listDetail.Pic.GetCacheUrlAsync().ConfigureAwait(false)
                                 }
                             }
                         }
@@ -610,20 +613,20 @@ namespace CoolapkLite.BackgroundTasks
                         {
                             PeekImage = new TilePeekImage
                             {
-                                Source = ListDetail.Pic.Uri
+                                Source = await listDetail.Pic.GetCacheUrlAsync().ConfigureAwait(false)
                             },
 
                             Children =
                             {
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.Title,
+                                    Text = listDetail.Title,
                                     HintStyle = AdaptiveTextStyle.Caption
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.Description,
+                                    Text = listDetail.Description,
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                     HintWrap = true
                                 }
@@ -648,7 +651,7 @@ namespace CoolapkLite.BackgroundTasks
                                             {
                                                 new AdaptiveImage
                                                 {
-                                                    Source = ListDetail.Pic.Uri
+                                                    Source = await listDetail.Pic.GetCacheUrlAsync().ConfigureAwait(false)
                                                 }
                                             },
                                         },
@@ -659,14 +662,14 @@ namespace CoolapkLite.BackgroundTasks
                                                 new AdaptiveText
                                                 {
                                                     Id = 1,
-                                                    Text = ListDetail.Title,
+                                                    Text = listDetail.Title,
                                                     HintStyle = AdaptiveTextStyle.Caption
                                                 },
 
                                                 new AdaptiveText
                                                 {
                                                     Id = 2,
-                                                    Text = ListDetail.Description,
+                                                    Text = listDetail.Description,
                                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                                     HintWrap = true
                                                 }
@@ -695,7 +698,7 @@ namespace CoolapkLite.BackgroundTasks
                                             {
                                                 new AdaptiveImage
                                                 {
-                                                    Source = ListDetail.Pic.Uri
+                                                    Source = await listDetail.Pic.GetCacheUrlAsync().ConfigureAwait(false)
                                                 }
                                             }
                                         },
@@ -706,13 +709,13 @@ namespace CoolapkLite.BackgroundTasks
 
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.Title,
+                                    Text = listDetail.Title,
                                     HintStyle = AdaptiveTextStyle.Caption
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.Description,
+                                    Text = listDetail.Description,
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                     HintWrap = true
                                 }
@@ -723,14 +726,14 @@ namespace CoolapkLite.BackgroundTasks
             };
         }
 
-        public static TileContent GetListTile(IHasSubtitle ListDetail)
+        public static async Task<TileContent> GetListTileAsync(IHasSubtitle listDetail)
         {
             return new TileContent
             {
                 Visual = new TileVisual
                 {
                     Branding = TileBranding.NameAndLogo,
-                    DisplayName = ListDetail.Title,
+                    DisplayName = listDetail.Title,
 
                     TileSmall = new TileBinding
                     {
@@ -740,7 +743,7 @@ namespace CoolapkLite.BackgroundTasks
                             {
                                 new AdaptiveImage
                                 {
-                                    Source = ListDetail.Pic.Uri
+                                    Source = await listDetail.Pic.GetCacheUrlAsync().ConfigureAwait(false)
                                 }
                             }
                         }
@@ -752,27 +755,27 @@ namespace CoolapkLite.BackgroundTasks
                         {
                             PeekImage = new TilePeekImage
                             {
-                                Source = ListDetail.Pic.Uri
+                                Source = await listDetail.Pic.GetCacheUrlAsync().ConfigureAwait(false)
                             },
 
                             Children =
                             {
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.Title,
+                                    Text = listDetail.Title,
                                     HintStyle = AdaptiveTextStyle.Caption
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.SubTitle,
+                                    Text = listDetail.SubTitle,
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                     HintWrap = true
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.Description,
+                                    Text = listDetail.Description,
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                     HintWrap = true
                                 }
@@ -797,7 +800,7 @@ namespace CoolapkLite.BackgroundTasks
                                             {
                                                 new AdaptiveImage
                                                 {
-                                                    Source = ListDetail.Pic.Uri
+                                                    Source = await listDetail.Pic.GetCacheUrlAsync().ConfigureAwait(false)
                                                 }
                                             },
                                         },
@@ -808,14 +811,14 @@ namespace CoolapkLite.BackgroundTasks
                                                 new AdaptiveText
                                                 {
                                                     Id = 1,
-                                                    Text = ListDetail.Title,
+                                                    Text = listDetail.Title,
                                                     HintStyle = AdaptiveTextStyle.Caption
                                                 },
 
                                                 new AdaptiveText
                                                 {
                                                     Id = 2,
-                                                    Text = ListDetail.SubTitle,
+                                                    Text = listDetail.SubTitle,
                                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                                     HintWrap = true
                                                 },
@@ -823,7 +826,7 @@ namespace CoolapkLite.BackgroundTasks
                                                 new AdaptiveText
                                                 {
                                                     Id = 3,
-                                                    Text = ListDetail.Description,
+                                                    Text = listDetail.Description,
                                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                                     HintWrap = true
                                                 }
@@ -852,7 +855,7 @@ namespace CoolapkLite.BackgroundTasks
                                             {
                                                 new AdaptiveImage
                                                 {
-                                                    Source = ListDetail.Pic.Uri
+                                                    Source = await listDetail.Pic.GetCacheUrlAsync().ConfigureAwait(false)
                                                 }
                                             }
                                         },
@@ -863,20 +866,20 @@ namespace CoolapkLite.BackgroundTasks
 
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.Title,
+                                    Text = listDetail.Title,
                                     HintStyle = AdaptiveTextStyle.Caption
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.SubTitle,
+                                    Text = listDetail.SubTitle,
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                     HintWrap = true
                                 },
 
                                 new AdaptiveText
                                 {
-                                    Text = ListDetail.Description,
+                                    Text = listDetail.Description,
                                     HintStyle = AdaptiveTextStyle.CaptionSubtle,
                                     HintWrap = true
                                 }

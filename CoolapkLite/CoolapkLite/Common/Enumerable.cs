@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 namespace CoolapkLite.Common
 {
@@ -37,14 +38,14 @@ namespace CoolapkLite.Common
             {
                 int length = collection.Count();
                 int count = collection is List<TSource> _list
-                    ? _list.FindLastIndex(x => x != null) + 1
+                    ? _list.FindLastIndex(IsNotNull) + 1
                     : collection is TSource[] _array
-                        ? Array.FindLastIndex(_array, x => x != null) + 1
+                        ? Array.FindLastIndex(_array, IsNotNull) + 1
                         : length;
 
                 if (count > 0)
                 {
-                    int _size = Array.FindLastIndex(array, x => x != null) + 1;
+                    int _size = Array.FindLastIndex(array, IsNotNull) + 1;
                     if (array.Length - _size < count)
                     {
                         throw new ArgumentOutOfRangeException(nameof(array));
@@ -336,5 +337,8 @@ namespace CoolapkLite.Common
 
             return -1;
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool IsNotNull<T>(T x) => x != null;
     }
 }

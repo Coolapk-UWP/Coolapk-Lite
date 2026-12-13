@@ -123,7 +123,7 @@ namespace CoolapkLite.Helpers
             using (HttpBaseProtocolFilter filter = new HttpBaseProtocolFilter())
             {
                 HttpCookieManager cookieManager = filter.CookieManager;
-                HttpCookie validate = new HttpCookie("validate", ".coolapk.com", "/")
+                HttpCookie validate = new HttpCookie("validate", "coolapk.com", "/")
                 {
                     Value = WebUtility.UrlEncode(captchaToken),
                     Expires = DateTimeOffset.MaxValue
@@ -189,15 +189,22 @@ namespace CoolapkLite.Helpers
             HttpCookieCollection cookies = GetCoolapkCookies(host);
             foreach (HttpCookie cookie in cookies)
             {
-                container.Add(
+                try
+                {
+                    container.Add(
 #if !NETCORE463
-                    host,
+                        host,
 #endif
-                    new Cookie(
-                        cookie.Name,
-                        cookie.Value,
-                        cookie.Path,
-                        cookie.Domain));
+                        new Cookie(
+                            cookie.Name,
+                            cookie.Value.Replace(",", "%2C"),
+                            cookie.Path,
+                            cookie.Domain));
+                }
+                catch (Exception ex)
+                {
+                    SettingsHelper.LogManager.GetLogger(nameof(NetworkHelper)).Error(ex.ExceptionToMessage(), ex);
+                }
             }
         }
     }

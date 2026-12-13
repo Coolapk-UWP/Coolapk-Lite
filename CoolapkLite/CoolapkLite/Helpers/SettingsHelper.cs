@@ -169,7 +169,7 @@ namespace CoolapkLite.Helpers
             }
             if (!LocalObject.KeyExists(SemaphoreSlimCount))
             {
-                LocalObject.Save(SemaphoreSlimCount, Environment.ProcessorCount);
+                LocalObject.Save(SemaphoreSlimCount, Environment.ProcessorCount * 2);
             }
             if (!LocalObject.KeyExists(IsUseBackgroundTask))
             {
@@ -259,25 +259,28 @@ namespace CoolapkLite.Helpers
             Account account = Get<Account>(CurrentAccount);
             if (!account.IsEmpty)
             {
-                try
+                if (!CheckLogin(out Account current) || current != account)
                 {
-                    using (HttpBaseProtocolFilter filter = new HttpBaseProtocolFilter())
+                    try
                     {
-                        HttpCookieManager cookieManager = filter.CookieManager;
-                        HttpCookie uid = new HttpCookie("uid", ".coolapk.com", "/");
-                        HttpCookie username = new HttpCookie("username", ".coolapk.com", "/");
-                        HttpCookie token = new HttpCookie("token", ".coolapk.com", "/");
-                        (uid.Value, username.Value, token.Value) = account;
-                        uid.Expires = username.Expires = token.Expires = DateTimeOffset.MaxValue;
-                        cookieManager.SetCookie(uid);
-                        cookieManager.SetCookie(username);
-                        cookieManager.SetCookie(token);
+                        using (HttpBaseProtocolFilter filter = new HttpBaseProtocolFilter())
+                        {
+                            HttpCookieManager cookieManager = filter.CookieManager;
+                            HttpCookie uid = new HttpCookie("uid", "coolapk.com", "/");
+                            HttpCookie username = new HttpCookie("username", "coolapk.com", "/");
+                            HttpCookie token = new HttpCookie("token", "coolapk.com", "/");
+                            (uid.Value, username.Value, token.Value) = account;
+                            uid.Expires = username.Expires = token.Expires = DateTimeOffset.MaxValue;
+                            cookieManager.SetCookie(uid);
+                            cookieManager.SetCookie(username);
+                            cookieManager.SetCookie(token);
+                        }
                     }
-                }
-                catch (Exception ex)
-                {
-                    LogManager.GetLogger(nameof(SettingsHelper)).Error(ex.ExceptionToMessage(), ex);
-                    if (!CheckLogin(out Account current) || current != account) { return; }
+                    catch (Exception ex)
+                    {
+                        LogManager.GetLogger(nameof(SettingsHelper)).Error(ex.ExceptionToMessage(), ex);
+                        return;
+                    }
                 }
                 InvokeLoginChanged(true);
             }
@@ -328,9 +331,9 @@ namespace CoolapkLite.Helpers
                 using (HttpBaseProtocolFilter filter = new HttpBaseProtocolFilter())
                 {
                     HttpCookieManager cookieManager = filter.CookieManager;
-                    HttpCookie uid = new HttpCookie("uid", ".coolapk.com", "/");
-                    HttpCookie username = new HttpCookie("username", ".coolapk.com", "/");
-                    HttpCookie token = new HttpCookie("token", ".coolapk.com", "/");
+                    HttpCookie uid = new HttpCookie("uid", "coolapk.com", "/");
+                    HttpCookie username = new HttpCookie("username", "coolapk.com", "/");
+                    HttpCookie token = new HttpCookie("token", "coolapk.com", "/");
                     (uid.Value, username.Value, token.Value) = account;
                     uid.Expires = username.Expires = token.Expires = DateTimeOffset.MaxValue;
                     cookieManager.SetCookie(uid);

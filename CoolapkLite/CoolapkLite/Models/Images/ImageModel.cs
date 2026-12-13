@@ -10,6 +10,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Windows.ApplicationModel;
 using Windows.ApplicationModel.Core;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.ApplicationModel.Resources;
@@ -498,6 +499,34 @@ namespace CoolapkLite.Models.Images
         {
             Dispatcher = dispatcher;
             return Refresh();
+        }
+
+        public async Task<string> GetCacheUrlAsync()
+        {
+            StorageFile file = await ImageCacheHelper.GetImageFileAsync(type & (ImageType)0xFE, uri).ConfigureAwait(false);
+            string path = file.Path;
+            if (!string.IsNullOrWhiteSpace(path))
+            {
+                ApplicationData data = ApplicationData.Current;
+                string root;
+                if (path.StartsWith(root = data.TemporaryFolder.Path) && System.Uri.TryCreate($"ms-appdata:///temp/{path.Replace(root, string.Empty)}", UriKind.Absolute, out Uri uri))
+                {
+                    return uri.AbsoluteUri;
+                }
+                else if (path.StartsWith(root = data.LocalFolder.Path) && System.Uri.TryCreate($"ms-appdata:///local/{path.Replace(root, string.Empty)}", UriKind.Absolute, out uri))
+                {
+                    return uri.AbsoluteUri;
+                }
+                else if (path.StartsWith(root = data.RoamingFolder.Path) && System.Uri.TryCreate($"ms-appdata:///roaming/{path.Replace(root, string.Empty)}", UriKind.Absolute, out uri))
+                {
+                    return uri.AbsoluteUri;
+                }
+                else if (path.StartsWith(root = Package.Current.InstalledLocation.Path) && System.Uri.TryCreate($"ms-appx:///{path.Replace(root, string.Empty)}", UriKind.Absolute, out uri))
+                {
+                    return uri.AbsoluteUri;
+                }
+            }
+            return "ms-appx:///Assets/NoPic/img_placeholder_night.png";
         }
 
         public override string ToString() => string.Join(" - ", Title, uri);
