@@ -501,6 +501,15 @@ namespace CoolapkLite.Models.Images
             return Refresh();
         }
 
+        private static bool GetRelativeUri(string path, string root, string scheme, out Uri uri)
+        {
+            string relativePath = path.Replace(root, string.Empty).TrimStart('\\', '/');
+            uri = null;
+            return !string.IsNullOrWhiteSpace(relativePath)
+                && System.Uri.TryCreate(scheme, UriKind.Absolute, out Uri baseUri)
+                && System.Uri.TryCreate(baseUri, relativePath, out uri);
+        }
+
         public async Task<string> GetCacheUrlAsync()
         {
             StorageFile file = await ImageCacheHelper.GetImageFileAsync(type & (ImageType)0xFE, uri).ConfigureAwait(false);
@@ -509,19 +518,23 @@ namespace CoolapkLite.Models.Images
             {
                 ApplicationData data = ApplicationData.Current;
                 string root;
-                if (path.StartsWith(root = data.TemporaryFolder.Path) && System.Uri.TryCreate($"ms-appdata:///temp/{path.Replace(root, string.Empty)}", UriKind.Absolute, out Uri uri))
+                if (path.StartsWith(root = data.TemporaryFolder.Path, StringComparison.OrdinalIgnoreCase)
+                    && GetRelativeUri(path, root, "ms-appdata:///temp/", out Uri uri))
                 {
                     return uri.AbsoluteUri;
                 }
-                else if (path.StartsWith(root = data.LocalFolder.Path) && System.Uri.TryCreate($"ms-appdata:///local/{path.Replace(root, string.Empty)}", UriKind.Absolute, out uri))
+                else if (path.StartsWith(root = data.LocalFolder.Path, StringComparison.OrdinalIgnoreCase)
+                    && GetRelativeUri(path, root, "ms-appdata:///local/", out uri))
                 {
                     return uri.AbsoluteUri;
                 }
-                else if (path.StartsWith(root = data.RoamingFolder.Path) && System.Uri.TryCreate($"ms-appdata:///roaming/{path.Replace(root, string.Empty)}", UriKind.Absolute, out uri))
+                else if (path.StartsWith(root = data.RoamingFolder.Path, StringComparison.OrdinalIgnoreCase)
+                    && GetRelativeUri(path, root, "ms-appdata:///roaming/", out uri))
                 {
                     return uri.AbsoluteUri;
                 }
-                else if (path.StartsWith(root = Package.Current.InstalledLocation.Path) && System.Uri.TryCreate($"ms-appx:///{path.Replace(root, string.Empty)}", UriKind.Absolute, out uri))
+                else if (path.StartsWith(root = Package.Current.InstalledLocation.Path, StringComparison.OrdinalIgnoreCase)
+                    && GetRelativeUri(path, root, "ms-appx:///", out uri))
                 {
                     return uri.AbsoluteUri;
                 }
