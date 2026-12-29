@@ -191,7 +191,7 @@ namespace CoolapkLite.Models.Pages
                 LoginText = $"{logintime.ToObject<long>().ConvertUnixTimeStampToReadable()}活跃";
             }
 
-            if (SettingsHelper.UserRemarks?.TryGetValue(UID, out string remark_name) == true)
+            if (SettingsHelper.UserRemarks is ImmutableDictionary<int, string> dic && dic.TryGetValue(UID, out string remark_name) == true)
             {
                 RemarkName = remark_name;
             }

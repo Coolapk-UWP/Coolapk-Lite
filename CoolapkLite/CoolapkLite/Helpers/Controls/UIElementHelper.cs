@@ -304,43 +304,74 @@ namespace CoolapkLite.Helpers
         #endregion
 
         /// <summary>
-        /// A helper function—for use within a coroutine—that you can <see langword="await"/> to wait for the <see cref="FrameworkElement.Loaded"/> event fired.
+        /// Returns an awaitable object that waits for the <see cref="FrameworkElement.Loaded"/> event.
         /// </summary>
-        /// <param name="element">A <see cref="FrameworkElement"/> whose <see cref="FrameworkElement.Loaded"/> event to wait for.</param>
-        /// <param name="fallback">Fallback predicate when <see cref="FrameworkElement.IsLoaded"/> is not supported.</param>
-        /// <returns>An object that you can <see langword="await"/>.</returns>
-        public static ElementLoadedSwitcher ResumeOnLoadedAsync(this FrameworkElement element, Func<bool> fallback) => new ElementLoadedSwitcher(element, fallback);
+        /// <typeparam name="TSource">The type of the source element to wait for.</typeparam>
+        /// <param name="element">The <see cref="FrameworkElement"/> to wait for.</param>
+        /// <returns>An awaitable object that completes when the element is loaded.</returns>
+        public static ElementLoadedSwitcher<TSource, DependencyObject> ResumeOnLoadedAsync<TSource>(this TSource element) where TSource : FrameworkElement => new ElementLoadedSwitcher<TSource, DependencyObject>(element);
+
+        /// <summary>
+        /// Returns an awaitable object that waits for the <see cref="FrameworkElement.Loaded"/> event and retrieves the target control using the specified <paramref name="predicate"/>.
+        /// </summary>
+        /// <typeparam name="TSource">The type of the source element to wait for.</typeparam>
+        /// <typeparam name="TResult">The type of the target control.</typeparam>
+        /// <param name="element">The <see cref="FrameworkElement"/> to wait for.</param>
+        /// <param name="predicate">A function that retrieves the target control after loading. Also serves as a fallback completion check when <see cref="FrameworkElement.IsLoaded"/> is not supported. Can be <see langword="null"/>.</param>
+        /// <returns>An awaitable object that returns the target control, or <see langword="null"/> if the <paramref name="predicate"/> is <see langword="null"/> or does not find the control.</returns>
+        public static ElementLoadedSwitcher<TSource, TResult> ResumeOnLoadedAsync<TSource, TResult>(this TSource element, Func<TSource, TResult> predicate) where TSource : FrameworkElement where TResult : DependencyObject => new ElementLoadedSwitcher<TSource, TResult>(element, predicate);
     }
 
     /// <summary>
-    /// A helper type for wait for <see cref="FrameworkElement.Loaded"/> event. This type is not intended to be used directly from your code.
+    /// A helper type that waits for the <see cref="FrameworkElement.Loaded"/> event and retrieves the target control using the specified predicate. This type is not intended to be used directly from your code.
     /// </summary>
+    /// <typeparam name="TSource">The type of the source element to wait for.</typeparam>
+    /// <typeparam name="TResult">The type of the target control.</typeparam>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public readonly struct ElementLoadedSwitcher : IThreadSwitcher<ElementLoadedSwitcher>
+    public class ElementLoadedSwitcher<TSource, TResult> : IThreadSwitcher<ElementLoadedSwitcher<TSource, TResult>> where TSource : FrameworkElement where TResult : DependencyObject
     {
-        private readonly FrameworkElement element;
-        private readonly Func<bool> fallback;
+        private readonly TSource element;
+        private readonly Func<TSource, TResult> predicate;
+        private TResult result;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ElementLoadedSwitcher"/> struct.
+        /// Initializes a new instance of the <see cref="ElementLoadedSwitcher{TSource, TResult}"/> class.
         /// </summary>
-        /// <param name="element">A <see cref="FrameworkElement"/> whose <see cref="FrameworkElement.Loaded"/> event to wait for.</param>
-        /// <param name="fallback">Fallback predicate when <see cref="FrameworkElement.IsLoaded"/> is not supported.</param>
-        public ElementLoadedSwitcher(FrameworkElement element, Func<bool> fallback)
+        /// <param name="element">The element whose <see cref="FrameworkElement.Loaded"/> event to await.</param>
+        /// <param name="predicate">A function used to retrieve the target control after loading. Also serves as a fallback completion check when <see cref="FrameworkElement.IsLoaded"/> is unsupported. May be <see langword="null"/>.</param>
+        public ElementLoadedSwitcher(TSource element, Func<TSource, TResult> predicate = null)
         {
             this.element = element;
-            this.fallback = fallback;
+            this.predicate = predicate;
+            result = null;
         }
 
         /// <inheritdoc/>
-        public bool IsCompleted =>
-            ApiInfoHelper.IsFrameworkElementIsLoadedSupported ? element.IsLoaded : fallback();
+        public bool IsCompleted
+        {
+            get
+            {
+                if (ApiInfoHelper.IsFrameworkElementIsLoadedSupported)
+                {
+                    if (element.IsLoaded)
+                    {
+                        result = predicate?.Invoke(element);
+                        return true;
+                    }
+                    return false;
+                }
+                return (result = predicate?.Invoke(element)) != null;
+            }
+        }
 
         /// <inheritdoc/>
-        public void GetResult() { }
+        public TResult GetResult() => result;
 
         /// <inheritdoc/>
-        public ElementLoadedSwitcher GetAwaiter() => this;
+        void IThreadSwitcher.GetResult() => GetResult();
+
+        /// <inheritdoc/>
+        public ElementLoadedSwitcher<TSource, TResult> GetAwaiter() => this;
 
         /// <inheritdoc/>
         IThreadSwitcher IThreadSwitcher.GetAwaiter() => this;
@@ -348,12 +379,13 @@ namespace CoolapkLite.Helpers
         /// <inheritdoc/>
         public void OnCompleted(Action continuation)
         {
-            FrameworkElement element = this.element;
+            TSource element = this.element;
             element.Loaded -= OnLoaded;
             element.Loaded += OnLoaded;
             void OnLoaded(object sender, RoutedEventArgs e)
             {
                 element.Loaded -= OnLoaded;
+                result = predicate?.Invoke(element);
                 continuation();
             }
         }

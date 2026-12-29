@@ -39,8 +39,8 @@ namespace CoolapkLite.Helpers
         private static readonly Uri DarkNoPicUri = new Uri("ms-appx:///Assets/NoPic/img_placeholder_night.png");
         private static readonly Uri WhiteNoPicUri = new Uri("ms-appx:///Assets/NoPic/img_placeholder.png");
 
-        private static Dictionary<CoreDispatcher, BitmapImage> DarkNoPicMode { get; set; } = new Dictionary<CoreDispatcher, BitmapImage>();
-        private static Dictionary<CoreDispatcher, BitmapImage> WhiteNoPicMode { get; set; } = new Dictionary<CoreDispatcher, BitmapImage>();
+        private static readonly Dictionary<CoreDispatcher, BitmapImage> DarkNoPicMode = new Dictionary<CoreDispatcher, BitmapImage>();
+        private static readonly Dictionary<CoreDispatcher, BitmapImage> WhiteNoPicMode = new Dictionary<CoreDispatcher, BitmapImage>();
 
         static ImageCacheHelper() => ImageCache.Factory = () => new ImageCache(NetworkHelper.Client);
 
@@ -50,9 +50,13 @@ namespace CoolapkLite.Helpers
                 ? await GetMessageImageUriAsync(type, url).ConfigureAwait(false)
                 : url.TryGetUri();
 
-            if (uri == null) { return null; }
-
-            if (url.StartsWith("ms-appx", StringComparison.OrdinalIgnoreCase) || uri.IsFile)
+            if (uri == null)
+            {
+                return null;
+            }
+            else if (uri.IsFile
+                || uri.Scheme.Equals("ms-appx", StringComparison.OrdinalIgnoreCase)
+                || uri.Scheme.Equals("ms-appdata", StringComparison.OrdinalIgnoreCase))
             {
                 await dispatcher.ResumeForegroundAsync();
                 return new BitmapImage(uri);
@@ -102,15 +106,18 @@ namespace CoolapkLite.Helpers
                 ? await GetMessageImageUriAsync(type, url).ConfigureAwait(false)
                 : url.TryGetUri();
 
-            if (uri == null) { return null; }
-
-            if (url.StartsWith("ms-appx", StringComparison.OrdinalIgnoreCase))
+            if (uri == null)
             {
-                return await StorageFile.GetFileFromApplicationUriAsync(uri);
+                return null;
             }
             else if (uri.IsFile)
             {
                 return await StorageFile.GetFileFromPathAsync(url);
+            }
+            else if (uri.Scheme.Equals("ms-appx", StringComparison.OrdinalIgnoreCase)
+                || uri.Scheme.Equals("ms-appdata", StringComparison.OrdinalIgnoreCase))
+            {
+                return await StorageFile.GetFileFromApplicationUriAsync(uri);
             }
             else
             {

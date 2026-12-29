@@ -42,7 +42,7 @@ namespace CoolapkLite.Helpers
         private static async void OnPaddingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (!(d is ListViewBase element)) { return; }
-            await element.ResumeOnLoadedAsync(() => element.FindDescendant<ScrollViewer>() != null);
+            _ = await element.ResumeOnLoadedAsync(DependencyObjectExtensions.FindDescendant<ScrollViewer>);
             element.UpdatePadding((Thickness)e.NewValue);
             element.RegisterPropertyChangedCallback(ItemsControl.ItemsPanelProperty, OnItemsPanelChanged);
         }
@@ -51,12 +51,9 @@ namespace CoolapkLite.Helpers
         {
             if (!(sender is ListViewBase element)) { return; }
 
-            ScrollViewer scrollViewer = null;
-            await element.ResumeOnLoadedAsync(() => (scrollViewer = element.FindDescendant<ScrollViewer>()) != null);
+            ScrollViewer scrollViewer = await element.ResumeOnLoadedAsync(DependencyObjectExtensions.FindDescendant<ScrollViewer>);
 
-            if ((scrollViewer != null
-                || (scrollViewer = element.FindDescendant<ScrollViewer>()) != null)
-                && scrollViewer.FindDescendant<ItemsPresenter>() is ItemsPresenter itemsPresenter)
+            if (scrollViewer?.FindDescendant<ItemsPresenter>() is ItemsPresenter itemsPresenter)
             {
                 using (CancellationTokenSource tokenSource = new CancellationTokenSource(3000))
                 {
@@ -66,7 +63,7 @@ namespace CoolapkLite.Helpers
                         if (tokenSource.IsCancellationRequested)
                         {
                             await element.Dispatcher.ResumeForegroundAsync();
-                            await element.ResumeOnLoadedAsync(() => false);
+                            _ = await element.ResumeOnLoadedAsync();
                             goto end;
                         }
                     }
@@ -117,13 +114,9 @@ namespace CoolapkLite.Helpers
         {
             if (d is ItemsControl element && e.NewValue is true)
             {
-                ScrollViewer scrollViewer = null;
-                await element.ResumeOnLoadedAsync(() => (scrollViewer = element.FindDescendant<ScrollViewer>()) != null);
+                ScrollViewer scrollViewer = await element.ResumeOnLoadedAsync(DependencyObjectExtensions.FindDescendant<ScrollViewer>);
 
-                if (scrollViewer == null && (scrollViewer = element.FindDescendant<ScrollViewer>()) == null)
-                {
-                    return;
-                }
+                if (scrollViewer == null) { return; }
 
                 scrollViewer.SizeChanged -= ScrollViewer_SizeChanged;
                 scrollViewer.ViewChanged -= ScrollViewer_ViewChanged;

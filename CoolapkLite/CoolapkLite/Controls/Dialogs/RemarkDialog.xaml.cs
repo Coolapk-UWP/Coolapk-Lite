@@ -4,6 +4,7 @@ using CoolapkLite.Models.Network;
 using CoolapkLite.Models.Pages;
 using CoolapkLite.ViewModels.NavigatePages;
 using Newtonsoft.Json.Linq;
+using System.Collections.Immutable;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Windows.ApplicationModel.Resources;
@@ -53,7 +54,7 @@ namespace CoolapkLite.Controls.Dialogs
         }
 
         private static string GetRemarkName(string uid) =>
-            uid != null && int.TryParse(uid, out int id) && SettingsHelper.UserRemarks?.TryGetValue(id, out string name) == true
+            uid != null && int.TryParse(uid, out int id) && SettingsHelper.UserRemarks is ImmutableDictionary<int, string> dic && dic.TryGetValue(id, out string name) == true
                 ? name : null;
 
         private async void OnClosing(ContentDialog sender, ContentDialogClosingEventArgs args)

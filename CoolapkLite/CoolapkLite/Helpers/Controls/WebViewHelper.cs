@@ -199,7 +199,7 @@ namespace CoolapkLite.Helpers
             {
                 element.NavigateToString(html);
             }
-            await element.ResumeOnLoadedAsync(() => false);
+            _ = await element.ResumeOnLoadedAsync();
             element.NavigateToString(html);
         }
 

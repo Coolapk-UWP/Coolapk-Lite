@@ -73,12 +73,7 @@ namespace CoolapkLite.Controls
 
         private async Task HidePivotHeaderAsync()
         {
-            PivotPanel panel = null;
-            await Pivot.ResumeOnLoadedAsync(() => (panel = Pivot.FindDescendant<PivotPanel>()) != null);
-            if (panel == null)
-            {
-                panel = Pivot.FindDescendant<PivotPanel>();
-            }
+            PivotPanel panel = await Pivot.ResumeOnLoadedAsync(DependencyObjectExtensions.FindDescendant<PivotPanel>);
             if (panel?.FindDescendant<Grid>()?.RowDefinitions?.FirstOrDefault() is RowDefinition definition)
             {
                 definition.Height = new GridLength(0, GridUnitType.Pixel);

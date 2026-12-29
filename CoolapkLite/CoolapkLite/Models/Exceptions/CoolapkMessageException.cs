@@ -14,7 +14,7 @@ namespace CoolapkLite.Models.Exceptions
         public CoolapkMessageException(string message, Exception innerException) : base(message, innerException) { }
 
         public CoolapkMessageException(JObject token)
-            : base(token?.TryGetValue("message", out JToken message) == true ? message.ToString() : string.Empty)
+            : base(token != null && token.TryGetValue("message", out JToken message) == true ? message.ToString() : string.Empty)
         {
             if (token != null)
             {
@@ -31,7 +31,7 @@ namespace CoolapkLite.Models.Exceptions
         }
 
         public CoolapkMessageException(JObject token, Exception innerException)
-            : base(token?.TryGetValue("message", out JToken message) == true ? message.ToString() : string.Empty, innerException)
+            : base(token != null && token.TryGetValue("message", out JToken message) == true ? message.ToString() : string.Empty, innerException)
         {
             if (token != null)
             {

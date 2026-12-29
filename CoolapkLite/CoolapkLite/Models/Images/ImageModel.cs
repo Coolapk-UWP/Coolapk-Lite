@@ -152,7 +152,7 @@ namespace CoolapkLite.Models.Images
                     Dispatcher = UIHelper.TryGetForCurrentCoreDispatcher();
                 }
 
-                if (pic?.TryGetTarget(out BitmapImage image) == true)
+                if (pic != null && pic.TryGetTarget(out BitmapImage image) == true)
                 {
                     return image;
                 }
@@ -504,19 +504,11 @@ namespace CoolapkLite.Models.Images
         public async Task<string> GetCacheUrlAsync()
         {
             StorageFile file = await ImageCacheHelper.GetImageFileAsync(type & (ImageType)0xFE, uri).ConfigureAwait(false);
-            string path = file.Path;
-            if (!string.IsNullOrWhiteSpace(path))
+            if (file != null)
             {
-                ApplicationData data = ApplicationData.Current;
-                if (path.StartsWith(data.TemporaryFolder.Path, StringComparison.OrdinalIgnoreCase)
-                    || path.StartsWith(data.LocalFolder.Path, StringComparison.OrdinalIgnoreCase)
-                    || path.StartsWith(data.LocalFolder.Path, StringComparison.OrdinalIgnoreCase)
-                    || path.StartsWith(data.RoamingFolder.Path, StringComparison.OrdinalIgnoreCase)
-                    || path.StartsWith(data.SharedLocalFolder.Path, StringComparison.OrdinalIgnoreCase)
-                    || path.StartsWith(Package.Current.InstalledLocation.Path, StringComparison.OrdinalIgnoreCase))
-                {
-                    return path;
-                }
+                StorageFolder folder = await ApplicationData.Current.LocalFolder.CreateFolderAsync("ImageCache", CreationCollisionOption.OpenIfExists);
+                file = await file.CopyAsync(folder, file.Name, NameCollisionOption.ReplaceExisting);
+                return $"ms-appdata:///local/ImageCache/{file.Name}";
             }
             return "ms-appx:///Assets/NoPic/img_placeholder_night.png";
         }

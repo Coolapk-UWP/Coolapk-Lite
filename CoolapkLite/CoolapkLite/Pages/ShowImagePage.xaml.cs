@@ -310,11 +310,11 @@ namespace CoolapkLite.Pages
             }
         }
 
-        public void UpdateScrollViewer(FlipView flipView)
+        public async void UpdateScrollViewer(FlipView flipView)
         {
-            if (flipView != null && flipView.SelectedItem != null)
+            if (flipView?.SelectedItem is object item && flipView.ContainerFromItem(item) is FrameworkElement container)
             {
-                ScrollViewer = flipView.ContainerFromItem(flipView.SelectedItem)?.FindDescendant<ScrollViewer>();
+                ScrollViewer = await container.ResumeOnLoadedAsync(DependencyObjectExtensions.FindDescendant<ScrollViewer>);
             }
         }
 

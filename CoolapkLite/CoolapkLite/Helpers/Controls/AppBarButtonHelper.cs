@@ -41,14 +41,8 @@ namespace CoolapkLite.Helpers
         private static async void OnIconChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (!(d is AppBarButton element)) { return; }
-            ContentPresenter presenter = null;
-            await element.ResumeOnLoadedAsync(() => (presenter = element.FindDescendant("Content") as ContentPresenter) != null);
-            if (presenter == null)
-            {
-                if (element.FindDescendant("Content") is ContentPresenter contentPresenter)
-                { presenter = contentPresenter; }
-                else { return; }
-            }
+            ContentPresenter presenter = await element.ResumeOnLoadedAsync(x => x.FindDescendant("Content") as ContentPresenter);
+            if (presenter == null) { return; }
             object content = e.NewValue;
             element.Icon = content == null ? null : new FontIcon();
             presenter.Content = content;
