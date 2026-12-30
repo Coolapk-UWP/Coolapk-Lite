@@ -67,31 +67,31 @@ namespace Microsoft.Toolkit.Uwp.UI
             return stream.Length == 0
                 ? throw new FileNotFoundException()
                 : await Dispatcher.AwaitableRunAsync(async () =>
-            {
-                BitmapImage image = new BitmapImage();
-
-                if (initializerKeyValues != null && initializerKeyValues.Count > 0)
                 {
-                    foreach (KeyValuePair<string, object> kvp in initializerKeyValues)
+                    BitmapImage image = new BitmapImage();
+
+                    if (initializerKeyValues != null && initializerKeyValues.Count > 0)
                     {
-                        if (string.IsNullOrWhiteSpace(kvp.Key))
+                        foreach (KeyValuePair<string, object> kvp in initializerKeyValues)
                         {
-                            continue;
-                        }
+                            if (string.IsNullOrWhiteSpace(kvp.Key))
+                            {
+                                continue;
+                            }
 
-                        PropertyInfo propInfo = image.GetType().GetProperty(kvp.Key, BindingFlags.Public | BindingFlags.Instance);
+                            PropertyInfo propInfo = image.GetType().GetProperty(kvp.Key, BindingFlags.Public | BindingFlags.Instance);
 
-                        if (propInfo != null && propInfo.CanWrite)
-                        {
-                            propInfo.SetValue(image, kvp.Value);
+                            if (propInfo != null && propInfo.CanWrite)
+                            {
+                                propInfo.SetValue(image, kvp.Value);
+                            }
                         }
                     }
-                }
 
-                await image.SetSourceAsync(stream.AsRandomAccessStream()).AsTask().ConfigureAwait(false);
+                    await image.SetSourceAsync(stream.AsRandomAccessStream()).AsTask().ConfigureAwait(false);
 
-                return image;
-            });
+                    return image;
+                });
         }
 
         /// <summary>

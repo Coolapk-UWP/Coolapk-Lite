@@ -498,7 +498,7 @@ namespace Microsoft.Toolkit.Uwp.UI
                 }
                 catch
                 {
-                    // Just ignore errors for now}
+                    // Just ignore errors for now
                 }
             }
         }

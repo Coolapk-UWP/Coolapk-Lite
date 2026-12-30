@@ -3,6 +3,7 @@ using CoolapkLite.Helpers;
 using CoolapkLite.ViewModels;
 using Microsoft.Toolkit.Uwp.Helpers;
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.ComponentModel;
 using System.IO;
@@ -10,7 +11,6 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using Windows.ApplicationModel;
 using Windows.ApplicationModel.Core;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.ApplicationModel.Resources;
@@ -503,14 +503,28 @@ namespace CoolapkLite.Models.Images
 
         public async Task<string> GetCacheUrlAsync()
         {
-            StorageFile file = await ImageCacheHelper.GetImageFileAsync(type & (ImageType)0xFE, uri).ConfigureAwait(false);
-            if (file != null)
+            StorageFile file = await ImageCacheHelper.GetImageFileAsync(type & (ImageType)0xFE, uri).ConfigureAwait(false)
+                ?? await StorageFile.GetFileFromApplicationUriAsync(ImageCacheHelper.DarkNoPicUri);
+            StorageFolder folder = await ApplicationData.Current.LocalFolder.CreateFolderAsync("ImageCache", CreationCollisionOption.OpenIfExists);
+            file = await file.CopyAsync(folder, file.Name, NameCollisionOption.ReplaceExisting);
+            return $"ms-appdata:///local/ImageCache/{file.Name}";
+        }
+
+        public static async Task CleanCacheAsync()
+        {
+            StorageFolder folder = await ApplicationData.Current.LocalFolder.CreateFolderAsync("ImageCache", CreationCollisionOption.OpenIfExists);
+            IReadOnlyList<StorageFile> files = await folder.GetFilesAsync();
+            foreach (StorageFile file in files)
             {
-                StorageFolder folder = await ApplicationData.Current.LocalFolder.CreateFolderAsync("ImageCache", CreationCollisionOption.OpenIfExists);
-                file = await file.CopyAsync(folder, file.Name, NameCollisionOption.ReplaceExisting);
-                return $"ms-appdata:///local/ImageCache/{file.Name}";
+                try
+                {
+                    await file.DeleteAsync().AsTask().ConfigureAwait(false);
+                }
+                catch
+                {
+                    // Just ignore errors for now
+                }
             }
-            return "ms-appx:///Assets/NoPic/img_placeholder_night.png";
         }
 
         public override string ToString() => string.Join(" - ", Title, uri);

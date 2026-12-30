@@ -24,24 +24,20 @@
             {
                 var xdoc = XDocument.Load(AppxManifestPath);
                 var ns = xdoc.Root.Name.Namespace;
-                var identity = xdoc.Root.Descendants(ns + "Identity");
+                var identity = xdoc.Root.Element(ns + "Identity");
                 if (identity != null)
                 {
-                    foreach (var node in identity)
+                    var name = identity.Attribute("Name");
+                    if (name != null)
                     {
-                        var name = node.Attribute("Name");
-                        if (name != null)
+                        name.SetValue(name.Value + ".Canary");
+                        var version = identity.Attribute("Version");
+                        if (version != null)
                         {
-                            name.SetValue("18184wherewhere.CoolapkLite.Canary");
-                            var version = node.Attribute("Version");
-                            if (version != null)
-                            {
-                                var dateTime = DateTime.UtcNow;
-                                var major = int.Parse(dateTime.ToString("yy"));
-                                var minor = int.Parse(dateTime.ToString("MMdd"));
-                                version.SetValue(string.Join(".", major, minor, CIBuildID, 0));
-                                break;
-                            }
+                            var dateTime = DateTime.UtcNow;
+                            var major = int.Parse(dateTime.ToString("yy"));
+                            var minor = int.Parse(dateTime.ToString("MMdd"));
+                            version.SetValue(string.Join(".", major, minor, CIBuildID, 0));
                         }
                     }
                 }
@@ -49,11 +45,29 @@
                 {
                     Log.LogWarning("No identity node found in Appx Manifest.");
                 }
+                XNamespace mp = "http://schemas.microsoft.com/appx/2014/phone/manifest";
+                var phoneIdentity = xdoc.Root.Element(mp + "PhoneIdentity");
+                if (phoneIdentity != null)
+                {
+                    var id = phoneIdentity.Attribute("PhoneProductId");
+                    if (id != null)
+                    {
+                        var value = id.Value;
+                        var lastChar = value[value.Length - 1];
+                        var nextChar = (int.Parse(lastChar.ToString(),
+                            System.Globalization.NumberStyles.HexNumber) + 1) % 16;
+                        id.SetValue(value.Substring(0, value.Length - 1) + nextChar.ToString("x"));
+                    }
+                }
+                else
+                {
+                    Log.LogWarning("No phone identity node found in Appx Manifest.");
+                }
                 xdoc.Save(AppxManifestPath);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                Log.LogError("Failed to load Appx Manifest.");
+                Log.LogError("Failed to update Appx Manifest: " + ex.ToString());
                 _Success = false;
             }
         ]]>
@@ -63,12 +77,12 @@
 
   <Target
     Name="UpdateCIPackageManifest"
-    AfterTargets="BeforeBuild"
+    AfterTargets="AfterGenerateAppxManifest"
     Condition="'$(IsUpdateCIManifest)' == 'true'">
     <Message Importance="high" Text="UpdateCIPackageManifest" />
     <Message Importance="high" Text="Current Build ID: $(CIBuildID)" />
     <UpdateCIManifest
-      AppxManifestPath="$(AppxManifestName)"
+      AppxManifestPath="%(FinalAppxManifest.Identity)"
       CIBuildID="$(CIBuildID)" />
   </Target>
 </Project>

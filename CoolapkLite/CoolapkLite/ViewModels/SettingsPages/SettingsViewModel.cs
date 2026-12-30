@@ -16,11 +16,12 @@ using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media;
+using CoolapkLite.Models.Images;
+
 
 #if CANARY
 using System.Text;
 #else
-using CoolapkLite.Models.Images;
 using Microsoft.Toolkit.Uwp.UI.Controls;
 using Windows.UI;
 #endif
@@ -212,7 +213,9 @@ namespace CoolapkLite.ViewModels.SettingsPages
             IsCleanCacheButtonEnabled = false;
             try
             {
-                await ImageCacheHelper.CleanCacheAsync().ConfigureAwait(false);
+                await Task.WhenAll(
+                    ImageCacheHelper.CleanCacheAsync(),
+                    ImageModel.CleanCacheAsync()).ConfigureAwait(false);
             }
             catch (Exception ex)
             {

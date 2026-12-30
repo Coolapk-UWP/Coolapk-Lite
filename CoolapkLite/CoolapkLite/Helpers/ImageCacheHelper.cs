@@ -36,8 +36,8 @@ namespace CoolapkLite.Helpers
 
     public static partial class ImageCacheHelper
     {
-        private static readonly Uri DarkNoPicUri = new Uri("ms-appx:///Assets/NoPic/img_placeholder_night.png");
-        private static readonly Uri WhiteNoPicUri = new Uri("ms-appx:///Assets/NoPic/img_placeholder.png");
+        public static readonly Uri DarkNoPicUri = new Uri("ms-appx:///Assets/NoPic/img_placeholder_night.png");
+        public static readonly Uri WhiteNoPicUri = new Uri("ms-appx:///Assets/NoPic/img_placeholder.png");
 
         private static readonly Dictionary<CoreDispatcher, BitmapImage> DarkNoPicMode = new Dictionary<CoreDispatcher, BitmapImage>();
         private static readonly Dictionary<CoreDispatcher, BitmapImage> WhiteNoPicMode = new Dictionary<CoreDispatcher, BitmapImage>();
