@@ -6,7 +6,7 @@
     AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <AppxManifestPath ParameterType="System.String" Required="true" />
-      <CIBuildID ParameterType="System.String" Required="true" />
+      <CIPackageVersion ParameterType="System.String" Required="true" />
     </ParameterGroup>
     <Task>
       <Reference Include="System.Xml" />
@@ -34,10 +34,7 @@
                         var version = identity.Attribute("Version");
                         if (version != null)
                         {
-                            var dateTime = DateTime.UtcNow;
-                            var major = int.Parse(dateTime.ToString("yy"));
-                            var minor = int.Parse(dateTime.ToString("MMdd"));
-                            version.SetValue(string.Join(".", major, minor, CIBuildID, 0));
+                            version.SetValue(CIPackageVersion);
                         }
                     }
                 }
@@ -76,13 +73,26 @@
   </UsingTask>
 
   <Target
+    Name="SetCIPackageVersion"
+    AfterTargets="_ValidatePresenceOfAppxManifestItems"
+    Condition="'$(IsUpdateCIManifest)' == 'true'">
+    <PropertyGroup>
+      <_CIVersionDate>$([System.DateTime]::UtcNow.ToString('yyMMdd'))</_CIVersionDate>
+      <_CIVersionMajor>$([System.Int32]::Parse('$(_CIVersionDate.Substring(0, 2))'))</_CIVersionMajor>
+      <_CIVersionMinor>$([System.Int32]::Parse('$(_CIVersionDate.Substring(2, 4))'))</_CIVersionMinor>
+      <AppxManifestIdentityVersion>$(_CIVersionMajor).$(_CIVersionMinor).$(CIBuildID).0</AppxManifestIdentityVersion>
+    </PropertyGroup>
+  </Target>
+
+  <Target
     Name="UpdateCIPackageManifest"
     AfterTargets="AfterGenerateAppxManifest"
+    DependsOnTargets="SetCIPackageVersion"
     Condition="'$(IsUpdateCIManifest)' == 'true'">
     <Message Importance="high" Text="UpdateCIPackageManifest" />
     <Message Importance="high" Text="Current Build ID: $(CIBuildID)" />
     <UpdateCIManifest
       AppxManifestPath="%(FinalAppxManifest.Identity)"
-      CIBuildID="$(CIBuildID)" />
+      CIPackageVersion="$(AppxManifestIdentityVersion)" />
   </Target>
 </Project>
