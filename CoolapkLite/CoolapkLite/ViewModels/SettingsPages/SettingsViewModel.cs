@@ -17,6 +17,8 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Media;
 using CoolapkLite.Models.Images;
+using CoolapkLite.BackgroundTasks;
+
 
 
 #if CANARY
@@ -216,6 +218,7 @@ namespace CoolapkLite.ViewModels.SettingsPages
                 await Task.WhenAll(
                     ImageCacheHelper.CleanCacheAsync(),
                     ImageModel.CleanCacheAsync()).ConfigureAwait(false);
+                await LiveTileTask.UpdateSecondaryTileAsync().ConfigureAwait(false);
             }
             catch (Exception ex)
             {

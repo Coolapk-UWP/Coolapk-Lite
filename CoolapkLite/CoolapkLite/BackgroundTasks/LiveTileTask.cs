@@ -3,15 +3,19 @@ using CoolapkLite.Controls.DataTemplates;
 using CoolapkLite.Helpers;
 using CoolapkLite.Models;
 using CoolapkLite.Models.Feeds;
+using CoolapkLite.Models.Pages;
 using CoolapkLite.Models.Users;
 using Microsoft.Toolkit.Uwp.Notifications;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Windows.ApplicationModel.Background;
 using Windows.ApplicationModel.Resources;
+using Windows.System;
 using Windows.UI.Notifications;
 using Windows.UI.StartScreen;
 using mtuc = Microsoft.Toolkit.Uwp.Connectivity;
@@ -41,12 +45,136 @@ namespace CoolapkLite.BackgroundTasks
 
         public static async Task UpdateTileAsync()
         {
-            if (mtuc.NetworkHelper.Instance.ConnectionInformation.IsInternetAvailable)
+            if (!mtuc.NetworkHelper.Instance.ConnectionInformation.IsInternetAvailable) { return; }
+            try
             {
                 Uri uri = new Uri(SettingsHelper.Get<string>(SettingsHelper.TileUrl));
+                IEnumerable<Task<TileContent>> tileContents = await GetDataAsync(uri).ConfigureAwait(false);
+                if (tileContents != null)
+                {
+                    await UpdateTilesAsync(tileContents).ConfigureAwait(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                SettingsHelper.LogManager.GetLogger(nameof(LiveTileTask)).Error(ex.ExceptionToMessage(), ex);
+            }
+        }
+
+        public static async Task UpdateSecondaryTileAsync()
+        {
+            if (!mtuc.NetworkHelper.Instance.ConnectionInformation.IsInternetAvailable) { return; }
+            IReadOnlyList<SecondaryTile> tiles = await SecondaryTile.FindAllAsync();
+            foreach (SecondaryTile tile in tiles)
+            {
                 try
                 {
-                    await GetDataAsync(uri).ConfigureAwait(false);
+                    string link = tile.Arguments;
+                    if (string.IsNullOrWhiteSpace(link)) { continue; }
+                    else if (link.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                    {
+                        link = link.Replace("http://", string.Empty).Replace("https://", string.Empty);
+                        Regex coolapk = new Regex(@"\w*?.?coolapk.\w*/");
+                        if (coolapk.IsMatch(link))
+                        {
+                            link = coolapk.Replace(link, string.Empty);
+                        }
+                    }
+                    else if (link.StartsWith("coolapk://", StringComparison.OrdinalIgnoreCase))
+                    {
+                        link = link.Substring(10);
+                    }
+                    else if (link.StartsWith("coolmarket://", StringComparison.OrdinalIgnoreCase))
+                    {
+                        link = link.Substring(13);
+                    }
+
+                    if (string.IsNullOrWhiteSpace(link) || link == "/") { continue; }
+                    else if (link[0] != '/')
+                    {
+                        link = $"/{link}";
+                    }
+
+                    if (link.StartsWith("/u/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string uid = link.Substring(3, endChar: '?');
+                        (bool isSucceed, JToken result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetUserProfile, uid), true).ConfigureAwait(false);
+                        if (isSucceed && result is JObject user)
+                        {
+                            TileContent content = await GetUserTileAsync(new ProfileDetailModel(user)).ConfigureAwait(false);
+                            UpdateTile(tile.TileId, content);
+                        }
+                    }
+                    else if (link.StartsWith("/feed/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string id = link.Substring(6, endChar: '?');
+                        await UpdateFeedTileAsync(tile.TileId, id).ConfigureAwait(false);
+                    }
+                    else if (link.StartsWith("/picture/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string id = link.Substring(9, endChar: '?');
+                        await UpdateFeedTileAsync(tile.TileId, id).ConfigureAwait(false);
+                    }
+                    else if (link.StartsWith("/question/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string id = link.Substring(10, endChar: '?');
+                        await UpdateFeedTileAsync(tile.TileId, id).ConfigureAwait(false);
+                    }
+                    else if (link.StartsWith("/vote/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string id = link.Substring(6, endChar: '?');
+                        await UpdateFeedTileAsync(tile.TileId, id).ConfigureAwait(false);
+                    }
+                    else if (link.StartsWith("/t/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string tag = link.Substring(3, endChar: '?');
+                        (bool isSucceed, JToken result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetTagDetail, tag), true).ConfigureAwait(false);
+                        if (isSucceed && result is JObject detail)
+                        {
+                            TileContent content = await GetListTileAsync(new TopicDetail(detail)).ConfigureAwait(false);
+                            UpdateTile(tile.TileId, content);
+                        }
+                    }
+                    else if (link.StartsWith("/dyh/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string tag = link.Substring(5, endChar: '?');
+                        (bool isSucceed, JToken result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetDyhDetail, tag), true).ConfigureAwait(false);
+                        if (isSucceed && result is JObject detail)
+                        {
+                            TileContent content = await GetListTileAsync(new DyhDetail(detail)).ConfigureAwait(false);
+                            UpdateTile(tile.TileId, content);
+                        }
+                    }
+                    else if (link.StartsWith("/product/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string tag = link.Substring(9, endChar: '?');
+                        (bool isSucceed, JToken result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetProductDetail, tag), true).ConfigureAwait(false);
+                        if (isSucceed && result is JObject detail)
+                        {
+                            TileContent content = await GetListTileAsync(new ProductDetail(detail)).ConfigureAwait(false);
+                            UpdateTile(tile.TileId, content);
+                        }
+                    }
+                    else if (link.StartsWith("/collection/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string id = link.Substring(12, endChar: '?');
+                        (bool isSucceed, JToken result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetCollectionDetail, id), true).ConfigureAwait(false);
+                        if (isSucceed && result is JObject detail)
+                        {
+                            TileContent content = await GetListTileAsync(new CollectionDetail(detail)).ConfigureAwait(false);
+                            UpdateTile(tile.TileId, content);
+                        }
+                    }
+                    else if (link.StartsWith("/apk/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string id = link.Substring(5, endChar: '?');
+                        await UpdateAppTileAsync(tile.TileId, id).ConfigureAwait(false);
+                    }
+                    else if (link.StartsWith("/appba/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string id = link.Substring(7, endChar: '?');
+                        await UpdateAppTileAsync(tile.TileId, id).ConfigureAwait(false);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -55,18 +183,41 @@ namespace CoolapkLite.BackgroundTasks
             }
         }
 
-        private static async Task GetDataAsync(Uri uri)
+        private static async Task UpdateFeedTileAsync(string tileId, string feedId)
+        {
+            if (int.TryParse(feedId, out _))
+            {
+                (bool isSucceed, JToken result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetFeedDetail, feedId), true).ConfigureAwait(false);
+                if (isSucceed && result is JObject detail)
+                {
+                    TileContent content = await GetFeedTileAsync(new FeedDetailModel(detail)).ConfigureAwait(false);
+                    UpdateTile(tileId, content);
+                }
+            }
+        }
+
+        private static async Task UpdateAppTileAsync(string tileId, string appId)
+        {
+            (bool isSucceed, JToken result) = await RequestHelper.GetDataAsync(UriHelper.GetUri(UriType.GetAppDetail, appId), true).ConfigureAwait(false);
+            if (isSucceed && result is JObject detail)
+            {
+                TileContent content = await GetListTileAsync(new AppDetail(detail)).ConfigureAwait(false);
+                UpdateTile(tileId, content);
+            }
+        }
+
+        private static async Task<IEnumerable<Task<TileContent>>> GetDataAsync(Uri uri)
         {
             (bool isSucceed, JToken result) = await RequestHelper.GetDataAsync(uri, true).ConfigureAwait(false);
             if (isSucceed)
             {
-                await UpdateTilesAsync(
-                    result.OfType<JObject>()
-                          .Select(EntityTemplateSelector.GetEntity)
-                          .Select(GetTileContentAsync)
-                          .Take(5, Common.Enumerable.IsNotNull)
-                          .Reverse()).ConfigureAwait(false);
+                return result.OfType<JObject>()
+                             .Select(EntityTemplateSelector.GetEntity)
+                             .Select(GetTileContentAsync)
+                             .Take(5, Common.Enumerable.IsNotNull)
+                             .Reverse();
             }
+            return null;
         }
 
         private static async Task UpdateTilesAsync(IEnumerable<Task<TileContent>> tileContents)
@@ -133,8 +284,8 @@ namespace CoolapkLite.BackgroundTasks
         {
             try
             {
-                TileUpdateManager.CreateTileUpdaterForSecondaryTile(tileId).Clear();
                 TileUpdater tileUpdater = TileUpdateManager.CreateTileUpdaterForSecondaryTile(tileId);
+                tileUpdater.Clear();
                 TileNotification tileNotification = new TileNotification(tileContent.GetXml());
                 tileUpdater.Update(tileNotification);
             }

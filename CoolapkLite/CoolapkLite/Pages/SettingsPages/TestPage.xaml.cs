@@ -156,6 +156,9 @@ namespace CoolapkLite.Pages.SettingsPages
                 case "UpdateTile":
                     _ = LiveTileTask.UpdateTileAsync();
                     break;
+                case "UpdateSecondaryTile":
+                    _ = LiveTileTask.UpdateSecondaryTileAsync();
+                    break;
                 case "RestartApp" when ApiInfoHelper.IsRequestRestartAsyncSupported:
                     _ = CoreApplication.RequestRestartAsync(string.Empty);
                     break;

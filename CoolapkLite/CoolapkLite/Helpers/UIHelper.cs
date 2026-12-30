@@ -528,7 +528,8 @@ namespace CoolapkLite.Helpers
                 link = link.Substring(13);
             }
 
-            if (link.FirstOrDefault() != '/')
+            if (string.IsNullOrWhiteSpace(link) || link == "/") { return null; }
+            else if (link[0] != '/')
             {
                 link = $"/{link}";
             }
@@ -550,7 +551,7 @@ namespace CoolapkLite.Helpers
             {
                 return async frame =>
                 {
-                    string uid = link.Substring(3, "?");
+                    string uid = link.Substring(3, endChar: '?');
                     return FeedListViewModel.GetProvider(FeedListType.UserPageList, uid, frame.Dispatcher) is FeedListViewModel provider
                         && await frame.NavigateAsync(typeof(FeedListPage), provider).ConfigureAwait(false);
                 };
@@ -563,7 +564,7 @@ namespace CoolapkLite.Helpers
                 }
                 else
                 {
-                    string id = link.Substring(6, "?");
+                    string id = link.Substring(6, endChar: '?');
                     if (int.TryParse(id, out _))
                     {
                         return async frame => await FeedShellViewModel.GetProviderAsync(id, frame.Dispatcher).ConfigureAwait(false) is FeedShellViewModel provider
@@ -577,7 +578,7 @@ namespace CoolapkLite.Helpers
             }
             else if (link.StartsWith("/picture/", StringComparison.OrdinalIgnoreCase))
             {
-                string id = link.Substring(9, "?");
+                string id = link.Substring(9, endChar: '?');
                 if (int.TryParse(id, out _))
                 {
                     return frame => frame.NavigateAsync(typeof(FeedShellPage), new FeedDetailViewModel(id, frame.Dispatcher));
@@ -585,7 +586,7 @@ namespace CoolapkLite.Helpers
             }
             else if (link.StartsWith("/question/", StringComparison.OrdinalIgnoreCase))
             {
-                string id = link.Substring(10, "?");
+                string id = link.Substring(10, endChar: '?');
                 if (int.TryParse(id, out _))
                 {
                     return frame => frame.NavigateAsync(typeof(FeedShellPage), new QuestionViewModel(id, frame.Dispatcher));
@@ -593,7 +594,7 @@ namespace CoolapkLite.Helpers
             }
             else if (link.StartsWith("/vote/", StringComparison.OrdinalIgnoreCase))
             {
-                string id = link.Substring(6, "?");
+                string id = link.Substring(6, endChar: '?');
                 if (int.TryParse(id, out _))
                 {
                     return frame => frame.NavigateAsync(typeof(FeedShellPage), new VoteViewModel(id, frame.Dispatcher));
@@ -603,7 +604,7 @@ namespace CoolapkLite.Helpers
             {
                 return async frame =>
                 {
-                    string tag = link.Substring(3, "?");
+                    string tag = link.Substring(3, endChar: '?');
                     return FeedListViewModel.GetProvider(FeedListType.TagPageList, tag, frame.Dispatcher) is FeedListViewModel provider
                         && await frame.NavigateAsync(typeof(FeedListPage), provider).ConfigureAwait(false);
                 };
@@ -612,7 +613,7 @@ namespace CoolapkLite.Helpers
             {
                 return async frame =>
                 {
-                    string tag = link.Substring(5, "?");
+                    string tag = link.Substring(5, endChar: '?');
                     return FeedListViewModel.GetProvider(FeedListType.DyhPageList, tag, frame.Dispatcher) is FeedListViewModel provider
                         && await frame.NavigateAsync(typeof(FeedListPage), provider).ConfigureAwait(false);
                 };
@@ -623,7 +624,7 @@ namespace CoolapkLite.Helpers
                     ? frame => frame.NavigateAsync(typeof(AdaptivePage), new AdaptiveViewModel(link, frame.Dispatcher))
                     : (OpenLinkFactory)(async frame =>
                     {
-                        string tag = link.Substring(9, "?");
+                        string tag = link.Substring(9, endChar: '?');
                         return FeedListViewModel.GetProvider(FeedListType.ProductPageList, tag, frame.Dispatcher) is FeedListViewModel provider
                             && await frame.NavigateAsync(typeof(FeedListPage), provider).ConfigureAwait(false);
                     });
@@ -632,7 +633,7 @@ namespace CoolapkLite.Helpers
             {
                 return async frame =>
                 {
-                    string id = link.Substring(12, "?");
+                    string id = link.Substring(12, endChar: '?');
                     return FeedListViewModel.GetProvider(FeedListType.CollectionPageList, id, frame.Dispatcher) is FeedListViewModel provider
                         && await frame.NavigateAsync(typeof(FeedListPage), provider).ConfigureAwait(false);
                 };
@@ -641,7 +642,7 @@ namespace CoolapkLite.Helpers
             {
                 return async frame =>
                 {
-                    string id = link.Substring(5, "?");
+                    string id = link.Substring(5, endChar: '?');
                     return FeedListViewModel.GetProvider(FeedListType.AppPageList, id, frame.Dispatcher) is FeedListViewModel provider
                         && await frame.NavigateAsync(typeof(FeedListPage), provider).ConfigureAwait(false);
                 };
@@ -650,7 +651,7 @@ namespace CoolapkLite.Helpers
             {
                 return async frame =>
                 {
-                    string id = link.Substring(7, "?");
+                    string id = link.Substring(7, endChar: '?');
                     return FeedListViewModel.GetProvider(FeedListType.AppPageList, id, frame.Dispatcher) is FeedListViewModel provider && await frame.NavigateAsync(typeof(FeedListPage), provider).ConfigureAwait(false);
                 };
             }
@@ -842,9 +843,9 @@ namespace CoolapkLite.Helpers
             return false;
         }
 
-        private static string Substring(this string str, int startIndex, string endString)
+        public static string Substring(this string str, int startIndex, char endChar)
         {
-            int end = str.IndexOf(endString);
+            int end = str.IndexOf(endChar);
             return end > startIndex ? str.Substring(startIndex, end - startIndex) : str.Substring(startIndex);
         }
     }

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace CoolapkLite.Models.Pages
 {
-    public sealed class ProfileDetailModel : Entity, ISourceUserModel
+    public sealed class ProfileDetailModel : Entity, IUserModel
     {
         public int UID { get; private set; }
         public int RegDate { get; private set; }
@@ -18,6 +18,7 @@ namespace CoolapkLite.Models.Pages
         public int FollowNum { get; private set; }
 
         public string Url { get; private set; }
+        public string Bio { get; private set; }
         public string UserName { get; private set; }
         public string LoginText { get; private set; }
         public string VerifyTitle { get; private set; }
@@ -66,6 +67,11 @@ namespace CoolapkLite.Models.Pages
             if (token.TryGetValue("uid", out JToken uid))
             {
                 UID = uid.ToObject<int>();
+            }
+
+            if (token.TryGetValue("bio", out JToken bio))
+            {
+                Bio = bio.ToString();
             }
 
             if (token.TryGetValue("username", out JToken username))

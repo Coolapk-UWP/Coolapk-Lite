@@ -141,7 +141,6 @@
     <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
     <IsNetCore463 Condition="'$(TargetPlatformMinVersion)' != '' and '$(TargetPlatformMinVersion)' &gt;= '10.0.15138.0'">true</IsNetCore463>
     <IsNetCore463 Condition="'$(IsNetCore463)' == ''">false</IsNetCore463>
-    <AppxManifestName Condition="'$(AppxManifestName)' == ''">Package.appxmanifest</AppxManifestName>
     <DefineConstants Condition="'$(IsNetCore463)' == 'true'">$(DefineConstants);NETCORE463</DefineConstants>
     <DefineConstants Condition="'$(IsUpdateCIManifest)' == 'true'">$(DefineConstants);CANARY</DefineConstants>
     <NoWarn Condition="'$(IsNetCore463)' == 'true'">$(NoWarn);WMC0151</NoWarn>
@@ -542,7 +541,7 @@
     <Compile Include="ViewModels\ViewModelBase.cs" />
   </ItemGroup>
   <ItemGroup>
-    <AppxManifest Include="$(AppxManifestName)">
+    <AppxManifest Include="Package.appxmanifest">
       <SubType>Designer</SubType>
     </AppxManifest>
   </ItemGroup>

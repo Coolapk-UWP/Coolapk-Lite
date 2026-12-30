@@ -99,6 +99,10 @@
                             Click="Button_Click"
                             Content="清除磁贴"
                             Tag="ClearTile" />
+                        <Button
+                            Click="Button_Click"
+                            Content="更新附磁贴"
+                            Tag="UpdateSecondaryTile" />
                     </control:StackPanelEx>
                 </control:StackPanelEx>
             </control:SettingsGroup>
